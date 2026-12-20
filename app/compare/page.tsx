@@ -6,12 +6,12 @@ import { CompareClient } from "@/components/compare/compare-client";
 export const metadata: Metadata = {
   title: "Compare",
   description:
-    "Build a shareable Rockstar head-to-head slate and compare lifetime scale, platform spread, regional mix, and confidence."
+    "Match up two to four Rockstar games. Compare opening sales, copies, platforms and sales history with sources for each result."
 };
 
 export default function ComparePage() {
   return (
-    <Suspense fallback={<div className="rounded-[2rem] border border-white/10 bg-black/25 p-6 text-sm text-white/60">Loading compare mode...</div>}>
+    <Suspense fallback={<div className="py-12 text-white/70" role="status">Loading your matchup…</div>}>
       <CompareClient />
     </Suspense>
   );

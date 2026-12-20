@@ -18,18 +18,84 @@ import {
 } from "@/types/domain";
 
 export const sources = rawSources as SourceRecord[];
-export const officialSalesEvents = rawOfficialSalesEvents as OfficialSalesEvent[];
+const sourceById = new Map(sources.map((source) => [source.id, source]));
+function requireSource(id: string) {
+  const source = sourceById.get(id);
+  if (!source) throw new Error(`Missing source ${id}`);
+  return source;
+}
+
+// Keep publication details in one place even when a deck contains four milestones.
+export const officialSalesEvents: OfficialSalesEvent[] = rawOfficialSalesEvents.map((event) => {
+  const { sourceUrl, sourceName, sourceType } = requireSource(event.sourceId);
+  return {
+    ...event,
+    qualifier: event.qualifier as OfficialSalesEvent["qualifier"],
+    metricUnit: event.metricUnit as OfficialSalesEvent["metricUnit"],
+    sourceUrl,
+    sourceName,
+    sourceType,
+    isOfficial: true,
+    notes: event.notes ?? `${event.metricName}: ${event.qualifier} ${event.metricValueM} million as reported on ${event.asOfDate}.`
+  };
+}).sort((a,b) => b.asOfDate.localeCompare(a.asOfDate));
+
+// Only cumulative title milestones are eligible. Historical observations,
+// pre-release units and retail dollars must never become lifetime unit totals.
+function lifetimeMilestone(gameId: string) {
+  const latest = officialSalesEvents.find(
+    (event) => event.gameId === gameId && event.metricUnit === "million_units" && event.metricName.startsWith("Lifetime ")
+  );
+  if (!latest) throw new Error(`Missing lifetime benchmark for ${gameId}`);
+  return latest;
+}
+
+// A report year ends at that year's last dated update, which can be well
+// before December. Never treat each cumulative update as new copies.
+export function annualMilestones(gameId: string) {
+  const byYear = new Map<number, OfficialSalesEvent>();
+  for (const event of officialSalesEvents) {
+    if (event.gameId !== gameId || event.metricUnit !== "million_units" || !event.metricName.startsWith("Lifetime ")) continue;
+    const year = Number(event.asOfDate.slice(0, 4));
+    if (!byYear.has(year)) byYear.set(year, event);
+  }
+  return byYear;
+}
+
+function milestoneWeights(gameId: string) {
+  const reports = annualMilestones(gameId);
+  const total = lifetimeMilestone(gameId).metricValueM;
+  const periods = [...reports.keys()].sort((a,b) => a - b);
+  let previous = 0;
+  return periods.map((year, index) => {
+    const report = reports.get(year)!;
+    if ((index && year !== periods[index - 1] + 1) || report.metricValueM < previous) {
+      throw new Error(`Review the milestone series for ${gameId} in ${year}.`);
+    }
+    const increment = report.metricValueM - previous;
+    previous = report.metricValueM;
+    return increment / total;
+  });
+}
+
+const alinea = requireSource("alinea-dec-2026");
+const gtaViBenchmark = { unitsM: 61.8, grossFloorUsdM: 5400 };
+export const salesReviewDate = "2026-12-19";
 const gameEnrichment = rawGameEnrichment as Record<string, GameEnrichment>;
-export const currentModelVersion = "blend-model-v1.2.0";
+export const currentModelVersion = "blend-model-v1.3.0";
 
 export const methodologies: Methodology[] = [
   {
     id: "blend-model-v1",
     name: "Blended franchise allocation model",
     description:
-      "Uses official franchise and title milestones as hard anchors, then allocates undisclosed platform, region, and annual values with release timing, platform generation fit, and historical franchise behavior.",
+      "Uses the latest eligible title milestone, an analyst estimate for GTA VI and modeled totals for the remaining catalog. Franchise totals are independent reference points.",
     assumptions: [
-      "Official Take-Two title or franchise sell-in numbers override all modeled totals.",
+      "GTA V and Red Dead Redemption 2 use the rounded thresholds in Take-Two’s latest investor deck. Archived milestones are dated snapshots.",
+      "For GTA V and Red Dead Redemption 2, each annual change is the difference between the final published thresholds in successive reporting years. The first year uses the earliest year’s last threshold.",
+      "Each annual change is split among available platforms in proportion to their remaining lifetime allocation. Other titles use release-year weights normalized separately for each port.",
+      "GTA VI uses Alinea’s December 18 sell-through estimate. Its implied average price uses the $5.4 billion gross threshold and 61.8 million copies.",
+      "Regional and yearly splits are modeled. Platform allocations begin no earlier than the tracked release year for each device.",
       "Undisclosed platform splits are allocated from launch platform mix, install-base context, and later re-release cadence.",
       "Regional distributions are modeled conservatively and normalized to 100% across tracked regions.",
       "Older catalog titles are treated as lower-confidence because Rockstar and Take-Two rarely publish updated sell-in totals for them."
@@ -37,10 +103,10 @@ export const methodologies: Methodology[] = [
     formulaNotes: [
       "blendedUnits = confirmedUnits ?? estimatedUnits",
       "estimatedRevenue = estimatedUnits * averageSellingPrice",
-      "platformYearUnits = lifetimeUnits * platformShare * yearlyWeight * regionShare",
+      "regionalUnits = allocatedPlatformYearUnits * regionShare",
       "confidenceScore combines source tier, official coverage, and release-era distance"
     ],
-    version: "1.2.0",
+    version: "1.3.0",
     modelSteps: ["lifetime_title_estimate", "platform_allocation", "regional_allocation", "annual_cadence", "revenue_estimate"],
     inputs: [
       "Official title and franchise sell-in milestones",
@@ -50,11 +116,12 @@ export const methodologies: Methodology[] = [
     ],
     knownWeaknesses: [
       "Most platform and regional splits are not officially disclosed.",
+      "Report dates vary. Rounded threshold differences approximate growth between disclosures and do not measure exact calendar-year sales.",
       "Older catalog titles have thinner primary-source sales coverage.",
       "Revenue is a modeled premium-software estimate, not official title-level reporting."
     ],
-    lastReviewedAt: "2026-04-29",
-    exampleGameIds: ["gta_v", "red_dead_redemption_2", "gta_1", "gta_london_1961"]
+    lastReviewedAt: salesReviewDate,
+    exampleGameIds: ["gta_vi", "gta_v", "red_dead_redemption_2", "gta_1", "gta_london_1961"]
   }
 ];
 
@@ -290,7 +357,29 @@ function buildFieldProvenance(
   game: Game,
   enrichmentState: ReturnType<typeof getEnrichmentState>
 ) {
-  const hasOfficialUnits = Boolean(game.confirmedLifetimeUnitsM);
+  if (game.id === "gta_vi") {
+    const release = requireSource("rockstar-vi-release");
+    const announcement = (label: string, reason: string) =>
+      createProvenance("official", label, reason, [release.id], release.sourceUrl);
+    return {
+      lifetimeUnits: createProvenance(
+        "modeled", "Alinea estimate",
+        "Alinea estimated 61.8 million copies sold through to consumers on December 18, 2026. The 32.5 million pre-release copies are already included.",
+        [alinea.id], alinea.sourceUrl
+      ),
+      revenueEstimate: createProvenance(
+        "modeled", "Alinea gross revenue estimate",
+        "Alinea reported more than $5.4 billion in gross sales. Comparisons use that threshold. Rockstar’s $3.79 billion covers launch day only.",
+        [alinea.id], alinea.sourceUrl
+      ),
+      releaseDate: announcement("Console launch", "Rockstar confirmed PS5 and Xbox Series X|S availability on November 19, 2026."),
+      coverArt: announcement("Rockstar key art", "Artwork for the console release of Grand Theft Auto VI."),
+      metadata: announcement("Rockstar announcement", "The launch announcement identifies the setting, protagonists and supported consoles.")
+    } satisfies Game["fieldProvenance"];
+  }
+  const anchor = game.confirmedLifetimeUnitsM ? lifetimeMilestone(game.id) : undefined;
+  const hasOfficialUnits = Boolean(anchor);
+  const historical = officialSalesEvents.find(event => event.gameId === game.id && event.metricName.startsWith("Historical "));
   const lifetimeTag =
     hasOfficialUnits ? "official" : seed.parentGameId && seed.kind !== "game" ? "inherited" : "modeled";
   const metadataTag = enrichmentState.hasDirect
@@ -306,20 +395,22 @@ function buildFieldProvenance(
     lifetimeUnits: createProvenance(
       lifetimeTag,
       hasOfficialUnits ? "Official milestone" : lifetimeTag === "inherited" ? "Inherited commercial model" : "Modeled lifetime units",
-      hasOfficialUnits
-        ? "Headline units are anchored to an official Take-Two / Rockstar disclosure."
+      anchor
+        ? `Take-Two reported ${anchor.qualifier} ${anchor.metricValueM} million units on ${anchor.asOfDate}. Charts use this rounded threshold.`
+        : historical
+        ? `The lifetime estimate accounts for an older milestone of ${historical.qualifier} ${historical.metricValueM} million on ${historical.asOfDate}. The publisher has not confirmed the modeled total.`
         : lifetimeTag === "inherited"
           ? "This title's lifetime read inherits structure from a parent release and then scales it down for the connected add-on or variant."
           : "Lifetime units are modeled from release timing, platform scope, franchise strength, and Rockstar role.",
-      hasOfficialUnits ? ["ttwo-investor-feb-2026"] : ["manual-model-v1"],
-      hasOfficialUnits ? "https://www.take2games.com/ir" : "https://example.com/manual-model-v1"
+      anchor ? [anchor.sourceId] : historical ? ["manual-model-v1", historical.sourceId] : ["manual-model-v1"],
+      anchor?.sourceUrl ?? historical?.sourceUrl ?? "/methodology"
     ),
     revenueEstimate: createProvenance(
       "modeled",
       "Modeled revenue",
       "Revenue is always estimated from units and average selling price assumptions rather than official title P&L disclosure.",
       ["manual-model-v1"],
-      "https://example.com/manual-model-v1"
+      "/methodology"
     ),
     releaseDate: createProvenance(
       game.releaseDatePrecision === "day" ? "official" : "modeled",
@@ -327,7 +418,7 @@ function buildFieldProvenance(
       game.releaseDatePrecision === "day"
         ? "The release date is tracked to a specific day in the current catalog seed."
         : "Only year-level precision is available in the normalized seed, so the app shows the date conservatively.",
-      ["rockstar-games-catalog", "mobygames-catalog"]
+      game.id === "gta_online" ? ["ttwo-2013-10-29", "ttwo-investor-nov-2026"] : ["rockstar-games-catalog", "mobygames-catalog"]
     ),
     coverArt: createProvenance(
       coverTag,
@@ -359,6 +450,13 @@ function buildConfidenceReasons(
   game: Game,
   enrichmentState: ReturnType<typeof getEnrichmentState>
 ) {
+  if (game.id === "gta_vi") {
+    return [
+      "Rockstar reported 32.5 million pre-release sales and an estimated $3.79 billion in day-one retail sales.",
+      "December 18 sell-through and gross sales are third-party estimates from Alinea Analytics.",
+      "Platform estimates carry forward the December 14 unit split reported by VICE. Regional shares are modeled."
+    ];
+  }
   const reasons = [
     game.confirmedLifetimeUnitsM
       ? "Lifetime units are anchored by an official title or franchise milestone."
@@ -501,6 +599,19 @@ function buildCatalogGame(seed: (typeof catalogSeeds)[number]): Game {
 }
 
 const featuredOverrides: Record<string, Partial<Game>> = {
+  gta_vi: {
+    shortDescription: "Jason and Lucia return the series to Vice City, thirteen years after GTA V.",
+    longDescription: "Grand Theft Auto VI follows Jason and Lucia through Vice City and the wider state of Leonida. Rockstar reported 32.5 million copies sold before release and estimated $3.79 billion in worldwide retail sales through launch day. Alinea’s later estimates track purchases across both launch consoles.",
+    themeKey: "vice_neon",
+    universeStyle: "Vice City at sunset, neon lights and the back roads of Leonida.",
+    heroTagline: "Back in Vice City with Jason and Lucia.",
+    developer: "Rockstar Games",
+    criticsAngle: "A two-console debut with an unusually large share of sales before launch.",
+    averageSellingPriceUsd: gtaViBenchmark.grossFloorUsdM / gtaViBenchmark.unitsM,
+    estimatedLifetimeUnitsM: gtaViBenchmark.unitsM,
+    headlineMetric: "Rockstar estimated $3.79 billion in day-one retail sales worldwide.",
+    galleryCaption: "Jason and Lucia in Leonida."
+  },
   gta_v: {
     releaseDatePrecision: "day",
     originalReleaseDate: "2013-09-17",
@@ -513,8 +624,8 @@ const featuredOverrides: Record<string, Partial<Game>> = {
     developer: "Rockstar North",
     criticsAngle: "A benchmark for long-tail premium game monetization and cross-generation retention.",
     averageSellingPriceUsd: 31,
-    estimatedLifetimeUnitsM: 225,
-    confirmedLifetimeUnitsM: 225,
+    estimatedLifetimeUnitsM: lifetimeMilestone("gta_v").metricValueM,
+    confirmedLifetimeUnitsM: lifetimeMilestone("gta_v").metricValueM,
     headlineMetric: "Best-selling Rockstar release in the dataset.",
     galleryCaption: "Los Santos' premium chaos and long-tail live service momentum."
   },
@@ -594,8 +705,8 @@ const featuredOverrides: Record<string, Partial<Game>> = {
     developer: "Rockstar Studios",
     criticsAngle: "A rare premium release that sustained blockbuster scale without matching GTA V's platform sprawl.",
     averageSellingPriceUsd: 42,
-    estimatedLifetimeUnitsM: 82,
-    confirmedLifetimeUnitsM: 82,
+    estimatedLifetimeUnitsM: lifetimeMilestone("red_dead_redemption_2").metricValueM,
+    confirmedLifetimeUnitsM: lifetimeMilestone("red_dead_redemption_2").metricValueM,
     headlineMetric: "Second-largest officially disclosed Rockstar title milestone in the dataset.",
     galleryCaption: "Snow, smoke, and gold-hour frontier drama."
   },
@@ -698,8 +809,9 @@ function clamp(value: number, min: number, max: number) {
 
 function normalizeRecord<T extends string>(values: Record<T, number>) {
   const total = (Object.values(values) as number[]).reduce((sum, value) => sum + value, 0);
+  if (total <= 0) throw new Error("A sales distribution needs a positive total weight.");
   return Object.fromEntries(
-    (Object.entries(values) as Array<[T, number]>).map(([key, value]) => [key, Number((value / Math.max(total, 1)).toFixed(4))])
+    (Object.entries(values) as Array<[T, number]>).map(([key, value]) => [key, value / total])
   ) as Record<T, number>;
 }
 
@@ -770,7 +882,7 @@ function buildRegionSharesForSeed(seed: (typeof catalogSeeds)[number]) {
 }
 
 function buildYearlyWeightsForSeed(seed: (typeof catalogSeeds)[number]) {
-  const totalYears = new Date().getFullYear() - seed.year + 1;
+  const totalYears = Number(salesReviewDate.slice(0, 4)) - seed.year + 1;
   const starter =
     seed.kind === "mission_pack"
       ? [0.56, 0.22, 0.1, 0.05]
@@ -840,7 +952,11 @@ function getEstimatedUnitsForSeed(seed: (typeof catalogSeeds)[number]): number {
   if (seed.title.includes("Max Payne")) estimate *= 1.12;
   if (seed.title.includes("Monster Truck")) estimate *= 0.9;
 
-  const rounded = Number(clamp(estimate, 0.08, 38).toFixed(2));
+  const historicalFloor = officialSalesEvents.find(event =>
+    event.gameId === seed.id && event.metricUnit === "million_units" && event.qualifier === "over" &&
+    event.metricName.startsWith("Historical ")
+  );
+  const rounded = Number(Math.max(historicalFloor?.metricValueM ?? 0, clamp(estimate, 0.08, 38)).toFixed(2));
   estimatedUnitsCache.set(seed.id, rounded);
   return rounded;
 }
@@ -926,7 +1042,9 @@ export const games: Game[] = catalogSeeds.map((seed) => {
     ...game,
     releaseContext: enrichmentState.enrichment?.releaseContext ?? buildReleaseContext(seed),
     roleContext: enrichmentState.enrichment?.roleContext ?? buildRoleContext(seed),
-    precisionNote: enrichmentState.enrichment?.precisionNote ?? buildPrecisionNote(seed),
+    precisionNote: game.releaseDatePrecision === "day"
+      ? `Original release tracked to ${game.originalReleaseDate}.`
+      : enrichmentState.enrichment?.precisionNote ?? buildPrecisionNote(seed),
     legacyNote: enrichmentState.enrichment?.legacyNote ?? buildLegacyNote(seed),
     fieldProvenance: buildFieldProvenance(seed, game, enrichmentState),
     confidenceReasons: buildConfidenceReasons(seed, game, enrichmentState)
@@ -934,6 +1052,8 @@ export const games: Game[] = catalogSeeds.map((seed) => {
 });
 
 const explicitReleases: Release[] = [
+  { id: "rel-gta-vi-ps5", gameId: "gta_vi", platformId: "ps5", releaseDate: "2026-11-19", releaseDatePrecision: "day", editionType: "base", remaster: false, notes: "Worldwide console launch." },
+  { id: "rel-gta-vi-series", gameId: "gta_vi", platformId: "seriesxs", releaseDate: "2026-11-19", releaseDatePrecision: "day", editionType: "base", remaster: false, notes: "Worldwide console launch." },
   { id: "rel-gta-v-ps3", gameId: "gta_v", platformId: "ps3", releaseDate: "2013-09-17", releaseDatePrecision: "day", editionType: "base", remaster: false, notes: "Original console launch." },
   { id: "rel-gta-v-x360", gameId: "gta_v", platformId: "xbox360", releaseDate: "2013-09-17", releaseDatePrecision: "day", editionType: "base", remaster: false, notes: "Original console launch." },
   { id: "rel-gta-v-ps4", gameId: "gta_v", platformId: "ps4", releaseDate: "2014-11-18", releaseDatePrecision: "day", editionType: "port", remaster: true, notes: "Expanded and enhanced gen-8 release." },
@@ -982,6 +1102,16 @@ const explicitReleases: Release[] = [
   { id: "rel-mid-psp", gameId: "midnight_club_3", platformId: "psp", releaseDate: "2005-10-24", releaseDatePrecision: "day", editionType: "port", remaster: false, notes: "Portable adaptation." }
 ];
 
+// Online followed each GTA V port, except for its original two-week delay.
+const onlineReleases: Release[] = explicitReleases.filter(release => release.gameId === "gta_v").map(release => ({
+  ...release,
+  id: `rel-gta_online-${release.platformId}`,
+  gameId: "gta_online",
+  releaseDate: release.editionType === "base" ? "2013-10-01" : release.releaseDate,
+  editionType: "special",
+  notes: release.editionType === "remaster" ? "Standalone GTA Online also available." : "Online service included with GTA V."
+}));
+explicitReleases.push(...onlineReleases);
 const explicitReleaseGameIds = new Set(explicitReleases.map((release) => release.gameId));
 const generatedReleases: Release[] = catalogSeeds
   .filter((seed) => !explicitReleaseGameIds.has(seed.id))
@@ -1012,10 +1142,18 @@ export const releases: Release[] = [...explicitReleases, ...generatedReleases];
 
 const featuredProfiles: GameProfile[] = [
   {
+    gameId: "gta_vi",
+    platformShares: { ps5: 0.763, seriesxs: 0.237 },
+    regionShares: buildRegionSharesForSeed(catalogSeedById.get("gta_vi")!),
+    yearlyWeights: [1],
+    confidenceBase: 0.74,
+    notes: "December 18 Alinea estimate with the December 14 console unit shares reported by VICE held constant. Regional shares use the GTA model."
+  },
+  {
     gameId: "gta_v",
     platformShares: { ps3: 0.24, xbox360: 0.21, ps4: 0.19, xboxone: 0.12, pc: 0.1, ps5: 0.09, seriesxs: 0.05 },
     regionShares: { north_america: 0.37, europe: 0.29, asia_pacific: 0.2, latin_america: 0.14 },
-    yearlyWeights: [0.28, 0.12, 0.09, 0.07, 0.06, 0.05, 0.05, 0.05, 0.05, 0.04, 0.04, 0.04, 0.03, 0.03],
+    yearlyWeights: milestoneWeights("gta_v"),
     confidenceBase: 0.91,
     notes: "Official overall units, modeled platform and region allocation."
   },
@@ -1055,7 +1193,7 @@ const featuredProfiles: GameProfile[] = [
     gameId: "red_dead_redemption_2",
     platformShares: { ps4: 0.46, xboxone: 0.34, pc: 0.2 },
     regionShares: { north_america: 0.39, europe: 0.28, asia_pacific: 0.18, latin_america: 0.15 },
-    yearlyWeights: [0.35, 0.17, 0.11, 0.08, 0.07, 0.06, 0.05, 0.04, 0.03, 0.02, 0.02],
+    yearlyWeights: milestoneWeights("red_dead_redemption_2"),
     confidenceBase: 0.89,
     notes: "Official overall units with modeled platform and regional splits."
   },

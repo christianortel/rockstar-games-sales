@@ -1,125 +1,162 @@
 "use client";
 
 import Image from "next/image";
-import { motion } from "framer-motion";
-import { CalendarRange, Cpu } from "lucide-react";
+import { useState } from "react";
 
-import { DataBadge } from "@/components/ui/data-badge";
-import { ConfidenceMeter } from "@/components/ui/confidence-meter";
-import { formatMillions, formatPercent } from "@/lib/formatters";
-import { getPlatformAsset } from "@/lib/themes/asset-utils";
-import { Platform } from "@/types/domain";
+import { platformAssets } from "@/config/platformAssets";
+import { formatPercent } from "@/lib/formatters";
+import styles from "./game.module.css";
 
-export function PlatformCard({
-  platform,
-  units,
-  share,
-  confidence,
-  releaseDate,
-  isModeled,
-  accent
-}: {
-  platform: Platform;
-  units: number;
+type Year = { year: number; annual: number; cumulative: number };
+export type Split = {
+  name: string;
+  total: number;
+  years: Year[];
+  regions: { name: string; units: number }[];
+};
+
+const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+const units = (millions: number) => compact.format(Math.round(millions * 1_000_000));
+
+function PlatformCard({ id, split, share, selected, onToggle }: {
+  id: string;
+  split: Split;
   share: number;
-  confidence: number;
-  releaseDate?: string;
-  isModeled: boolean;
-  accent: string;
+  selected: boolean;
+  onToggle: () => void;
 }) {
-  const platformAsset = getPlatformAsset(platform.id);
+  const brand = platformAssets[id];
+  return (
+    <button
+      aria-pressed={selected}
+      className={styles.platform}
+      onClick={onToggle}
+      type="button"
+    >
+      {brand && <Image alt="" unoptimized src={brand.image} width={23} height={23} />}
+      <span>
+        <span className={styles.row}>
+          <strong>{split.name}</strong>
+          <span>{units(split.total)}</span>
+        </span>
+        <span className={styles.track}><span style={{ width: formatPercent(share, 2) }} /></span>
+      </span>
+      <span className={styles.percent}>{formatPercent(share, 1)}</span>
+    </button>
+  );
+}
+
+function RegionChart({ split }: { split: Split }) {
+  return (
+    <div className={styles.regions}>
+      {split.regions.map(({ name, units: value }) => {
+        const share = split.total ? value / split.total : 0;
+        return (
+          <div key={name}>
+            <div className={styles.row}>
+              <span>{name}</span>
+              <span>{units(value)} <strong>{formatPercent(share, 1)}</strong></span>
+            </div>
+            <div className={styles.track}><div style={{ width: formatPercent(share, 2) }} /></div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function YearChart({ years, field }: { years: Year[]; field: "annual" | "cumulative" }) {
+  const [active, setActive] = useState(years.length - 1);
+  const max = Math.max(...years.map((entry) => entry[field]), 0.001);
+  const chosen = years[active];
 
   return (
-    <motion.div
-      className="group rounded-[1.8rem] border border-white/10 bg-white/6 p-5 shadow-panel backdrop-blur-xl transition hover:border-white/18 hover:bg-white/8"
-      initial={{ opacity: 0, y: 20 }}
-      transition={{ duration: 0.35 }}
-      viewport={{ once: true, amount: 0.2 }}
-      whileInView={{ opacity: 1, y: 0 }}
-    >
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <div
-            className="flex min-h-[76px] min-w-[164px] items-center gap-3 overflow-hidden rounded-2xl border border-white/12 bg-black/35 px-3 py-3 shadow-[0_12px_35px_rgba(0,0,0,0.35)]"
-            style={{ boxShadow: `inset 0 1px 0 rgba(255,255,255,0.04), 0 12px 35px rgba(0,0,0,0.35), 0 0 0 1px ${accent}20` }}
+    <div className={styles.yearChart}>
+      <div className={styles.row} aria-live="polite">
+        <span>{field === "annual" ? "In" : "Through"} {chosen.year}</span>
+        <strong>{units(chosen[field])}</strong>
+      </div>
+      <div className={styles.plot} role="group" aria-label="Modeled units by year">
+        {years.map((entry, index) => (
+          <button
+            type="button"
+            aria-label={`${entry.year}, ${units(entry[field])} ${field} units`}
+            aria-pressed={active === index}
+            key={entry.year}
+            onMouseEnter={() => setActive(index)}
+            onClick={() => setActive(index)}
+            onFocus={() => setActive(index)}
           >
-            {platformAsset?.badgeImage ? (
-              <div className="relative h-full min-h-[52px] w-full">
-                <Image alt={platformAsset.label} className="object-contain object-left" fill sizes="164px" src={platformAsset.badgeImage} unoptimized />
-              </div>
-            ) : platformAsset ? (
-              <>
-                <div className="relative h-10 w-10 shrink-0 rounded-xl border border-white/10 bg-white/6">
-                  <Image
-                    alt={platformAsset.label}
-                    className="object-contain object-center p-2 brightness-0 invert"
-                    fill
-                    sizes="40px"
-                    src={platformAsset.image}
-                    unoptimized
-                  />
-                </div>
-                <div className="min-w-0">
-                  <p className="font-display text-lg uppercase tracking-[0.14em] text-white">{platformAsset.wordmark}</p>
-                  <p className="text-[10px] uppercase tracking-[0.22em] text-white/48">{platformAsset.label}</p>
-                </div>
-              </>
-            ) : (
-              <div className="inline-flex h-full w-full items-center justify-center font-display text-sm uppercase tracking-[0.16em] text-white">
-                {platform.iconText}
-              </div>
-            )}
+            <span style={{ height: formatPercent(entry[field] / max, 2) }} />
+          </button>
+        ))}
+      </div>
+      <div className={styles.row}>
+        <span>{years[0].year}</span>
+        <span>{years[years.length - 1].year}</span>
+      </div>
+      <input
+        aria-label="Inspect modeled year"
+        type="range" min={0} max={years.length - 1} value={active}
+        aria-valuetext={String(chosen.year)}
+        onChange={(e) => setActive(Number(e.target.value))}
+      />
+    </div>
+  );
+}
+
+const views = { regions: "Regions", annual: "Annual", cumulative: "Cumulative" };
+
+export function PlatformExplorer({ platforms, all }: {
+  platforms: { id: string; split: Split }[];
+  all: Split;
+}) {
+  const [selection, setSelection] = useState("");
+  const [view, setView] = useState<keyof typeof views>("regions");
+  const split = platforms.find(({ id }) => id === selection)?.split ?? all;
+  const activeView = split.years.length > 1 ? view : "regions";
+
+  return (
+    <div className={styles.columnGrid}>
+      <div className={styles.panel}>
+        <div className={styles.row}>
+          <h3>Platform share</h3>
+          {selection && <button type="button" className={styles.clear} onClick={() => setSelection("")}>Show all</button>}
+        </div>
+        <p>Pick a platform to explore its estimated breakdown.</p>
+        <div className={styles.platforms}>
+          {platforms.map(({ id, split }) => (
+            <PlatformCard
+              key={id}
+              id={id}
+              split={split}
+              selected={selection === id}
+              onToggle={() => setSelection(selection === id ? "" : id)}
+              share={all.total ? split.total / all.total : 0}
+            />
+          ))}
+        </div>
+      </div>
+      <div className={styles.panel} id="analytics-world">
+        <div className={styles.row}>
+          <h3 aria-live="polite">{split.name}</h3>
+          <span>{units(split.total)} est.</span>
+        </div>
+        {split.years.length > 1 ? (
+          <div className={styles.switcher} role="group" aria-label="Breakdown">
+            {(Object.keys(views) as (keyof typeof views)[]).map((key) => (
+              <button type="button" aria-pressed={key === view} key={key} onClick={() => setView(key)}>
+                {views[key]}
+              </button>
+            ))}
           </div>
-          <h3 className="mt-4 font-display text-2xl uppercase tracking-[0.05em] text-white">{platform.name}</h3>
-          <p className="mt-2 text-sm text-white/58">{[platform.manufacturer, platform.generation.toUpperCase(), platform.family].join(" · ")}</p>
-        </div>
-        <DataBadge label={isModeled ? "Modeled split" : "Blended split"} mode={isModeled ? "estimated" : "blended"} />
+        ) : <p>Estimated units by region</p>}
+        {activeView === "regions" ? (
+          <RegionChart split={split} />
+        ) : (
+          <YearChart key={selection} field={activeView} years={split.years} />
+        )}
       </div>
-
-      <div className="mt-6 grid grid-cols-2 gap-4">
-        <div>
-          <p className="text-[11px] uppercase tracking-[0.25em] text-white/42">Units</p>
-          <p className="mt-2 font-display text-3xl uppercase tracking-[0.04em] text-white">{formatMillions(units)}</p>
-        </div>
-        <div>
-          <p className="text-[11px] uppercase tracking-[0.25em] text-white/42">Share</p>
-          <p className="mt-2 font-display text-3xl uppercase tracking-[0.04em] text-white">{formatPercent(share)}</p>
-        </div>
-      </div>
-
-      <div className="mt-5">
-        <div className="mb-2 flex items-center justify-between text-[11px] uppercase tracking-[0.24em] text-white/42">
-          <span>Contribution</span>
-          <span>{formatPercent(share)}</span>
-        </div>
-        <div className="h-3 rounded-full bg-white/10">
-          <motion.div
-            className="h-full rounded-full"
-            initial={{ width: 0 }}
-            style={{ background: `linear-gradient(90deg, ${accent} 0%, rgba(255,255,255,0.92) 100%)` }}
-            transition={{ duration: 0.75, ease: "easeOut" }}
-            viewport={{ once: true }}
-            whileInView={{ width: `${share * 100}%` }}
-          />
-        </div>
-      </div>
-
-      <ConfidenceMeter accent={accent} className="mt-5" score={confidence} />
-
-      <div className="mt-5 grid gap-3 border-t border-white/10 pt-4 text-xs uppercase tracking-[0.18em] text-white/46 md:grid-cols-2">
-        <div className="flex items-center gap-2">
-          <CalendarRange className="h-3.5 w-3.5" />
-          <span>
-            {releaseDate
-              ? new Date(releaseDate).toLocaleDateString("en-US", { month: "short", year: "numeric" })
-              : "Catalog release"}
-          </span>
-        </div>
-        <div className="flex items-center gap-2 md:justify-end">
-          <Cpu className="h-3.5 w-3.5" />
-          <span>{platform.releaseYear} hardware launch</span>
-        </div>
-      </div>
-    </motion.div>
+    </div>
   );
 }

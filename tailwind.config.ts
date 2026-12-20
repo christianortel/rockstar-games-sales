@@ -18,8 +18,8 @@ const config: Config = {
         glow: "0 0 80px rgba(255,163,73,0.18)"
       },
       fontFamily: {
-        display: ['\"Arial Black\"', '\"Franklin Gothic Heavy\"', "sans-serif"],
-        sans: ['\"Trebuchet MS\"', '\"Segoe UI\"', "sans-serif"],
+        display: ["var(--font-display)"],
+        sans: ["var(--font-body)"],
         serif: ['\"Palatino Linotype\"', '\"Book Antiqua\"', "serif"]
       },
       keyframes: {

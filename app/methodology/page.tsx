@@ -1,144 +1,63 @@
-import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { launchRecords } from "@/data/normalized/launch-records";
+import { viSalesEstimates, watchAsOf } from "@/data/normalized/rockstar-watch";
+import { currentModelVersion, officialSalesEvents } from "@/data/normalized/seed";
+import { formatLongDate } from "@/lib/formatters";
 
-import { SceneBackdrop } from "@/components/layout/scene-backdrop";
-import { ProvenanceDrawer } from "@/components/ui/provenance-drawer";
-import { SectionShell } from "@/components/ui/section-shell";
-import {
-  getAllMethodologies,
-  getAllSources,
-  getAssetForGame,
-  getLastVerifiedAt,
-  getThemeForGame
-} from "@/lib/data/repository";
-
-const methodology = getAllMethodologies()[0];
-const sources = getAllSources();
-const theme = getThemeForGame("la_noire");
-const asset = getAssetForGame("la_noire");
-
-export const metadata: Metadata = {
-  title: "Methodology",
-  description:
-    "Read the trust stack behind the project, including official anchors, modeled layers, confidence logic, and metadata provenance."
+export const metadata = {
+  title: "Sources & methodology",
+  description: "See where Rockstar sales figures come from, what counts as a sale and which numbers are estimates."
 };
 
-export default function MethodologyPage() {
-  return (
-    <div className="space-y-8">
-      <SceneBackdrop
-        backgroundPosition={asset?.backgroundPosition}
-        image={asset?.backgroundImage}
-        sceneKey="methodology"
-        theme={theme}
-      />
+const launch = launchRecords.find(r => r.gameId === "gta_vi" && r.metric === "retail_usd")!;
+const estimate = viSalesEstimates.at(-1)!;
+const topics = [
+  ["How are the games ranked?", "Top sellers ranks games by worldwide copies. Blended mode uses the latest comparable publisher total when available, then an independent estimate or our model. Confirmed mode limits the list to games with publisher lifetime totals. Platform and regional splits remain estimates in every mode."],
+  ["What counts as a copy?", "Sell-in counts units supplied to stores and digital channels. Sell-through counts purchases by players. Unsold stock can put shipments ahead of customer purchases. Players, subscribers and active accounts measure something else, so online services stay out of the rankings."],
+  ["Can I add the milestones together?", "Each point in a sales history includes earlier sales. A 50M milestone followed by 60M implies about 10M more copies. Rounded thresholds such as “nearly” and “over” make that difference approximate. Franchise totals can also include editions or add-ons already counted elsewhere."],
+  ["Why do sales charts differ?", "The record book plots dated disclosures. Annual charts distribute a total across release years using assumed sales patterns, platform launch dates and market weights. A platform gets no sales before its release. The shapes illustrate one possible sales history. Small differences come from rounding."],
+  ["How do you compare launch revenue?", "We match the market, time window and measure. Retail dollars use prices at the time of release, so inflation and changes in edition prices matter. Gross retail sales include money that goes to stores and platforms. Modeled revenue uses an assumed selling price per copy."],
+  ["How reliable is each number?", "Tier 1 covers first-party material. Tier 2 includes reporting and independent research. Tier 3 covers model assumptions. Confidence scores reflect evidence quality, age and how much we had to infer. They are editorial judgments and carry no statistical probability."],
+  ["What does the Online calculator predict?", "You choose an audience, a share of paying players and average monthly spending. Their product gives hypothetical monthly gross spending. No launch date, recurring revenue or player count is implied by the starting values."]
+];
 
-      <section className="rounded-[2.5rem] border border-white/10 bg-black/25 p-6 shadow-panel backdrop-blur-xl md:p-8">
-        <div className="grid gap-8 xl:grid-cols-[1.15fr,0.85fr]">
-          <div>
-            <p className="text-[11px] uppercase tracking-[0.32em] text-white/45">Methodology and provenance</p>
-            <h1 className="mt-3 max-w-[12ch] font-display text-5xl uppercase tracking-[0.05em] text-white md:text-7xl">
-              Data notes, trust tiers, and limits
-            </h1>
-            <p className="mt-5 max-w-3xl text-lg leading-8 text-white/70">
-              This project is designed to be visually assertive without pretending its modeled layers are official. Every
-              title, chart, and KPI inherits the same explicit source hierarchy.
-            </p>
-          </div>
-          <div className="rounded-[2rem] border border-white/10 bg-white/6 p-6">
-            <p className="text-[11px] uppercase tracking-[0.28em] text-white/45">Quick summary</p>
-            <div className="mt-4 space-y-3 text-sm leading-7 text-white/68">
-              <p>Tier 1 sources anchor the official layer: Take-Two investor materials and Rockstar catalog references.</p>
-              <p>Tier 2 sources support metadata enrichment such as platform history and release records.</p>
-              <p>Tier 3 sources are internal modeling assumptions and never appear as official facts.</p>
-            </div>
-            <div className="mt-5">
-              <ProvenanceDrawer
-                lastVerifiedAt={getLastVerifiedAt()}
-                methodology={methodology}
-                sources={sources}
-                summary="The full project source stack, assumptions, and last-verified timestamp are all exposed here so the visual polish never obscures data honesty."
-                triggerLabel="Open full source stack"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <SectionShell
-        description="The app always distinguishes what is official, what is modeled, and what is blended for usability."
-        eyebrow="Data modes"
-        title="Confirmed, estimated, blended"
-      >
-        <div className="grid gap-4 md:grid-cols-3">
-          <div className="rounded-[1.6rem] border border-white/10 bg-white/5 p-5">
-            <h3 className="font-display text-2xl uppercase tracking-[0.05em] text-white">Confirmed</h3>
-            <p className="mt-4 text-sm leading-7 text-white/66">
-              Restricts the view to directly disclosed title milestones. This mode is deliberately sparse because official
-              Rockstar sell-in disclosure is sparse.
-            </p>
-          </div>
-          <div className="rounded-[1.6rem] border border-white/10 bg-white/5 p-5">
-            <h3 className="font-display text-2xl uppercase tracking-[0.05em] text-white">Estimated</h3>
-            <p className="mt-4 text-sm leading-7 text-white/66">
-              Uses the full modeled layer for every tracked title, including platform splits, regional allocations, and
-              lifetime cadence.
-            </p>
-          </div>
-          <div className="rounded-[1.6rem] border border-white/10 bg-white/5 p-5">
-            <h3 className="font-display text-2xl uppercase tracking-[0.05em] text-white">Blended</h3>
-            <p className="mt-4 text-sm leading-7 text-white/66">
-              Defaults to official totals where they exist, then transparently layers modeled granularity so the dashboard
-              stays usable.
-            </p>
-          </div>
-        </div>
-      </SectionShell>
-
-      <SectionShell
-        description="Confidence is not arbitrary styling. It is a compact expression of source quality and modeling distance."
-        eyebrow="Scoring"
-        title="How confidence is derived"
-      >
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          <div className="rounded-[1.5rem] border border-white/10 bg-white/5 p-5 text-sm leading-7 text-white/66">
-            Official title milestone present: stronger base score.
-          </div>
-          <div className="rounded-[1.5rem] border border-white/10 bg-white/5 p-5 text-sm leading-7 text-white/66">
-            Platform or region split only: weaker score because Rockstar does not disclose those layers publicly.
-          </div>
-          <div className="rounded-[1.5rem] border border-white/10 bg-white/5 p-5 text-sm leading-7 text-white/66">
-            Older catalog titles decay slightly because public updates are rarer and less granular.
-          </div>
-          <div className="rounded-[1.5rem] border border-white/10 bg-white/5 p-5 text-sm leading-7 text-white/66">
-            Trust tiers from sources inform the baseline before title-specific adjustments are applied.
-          </div>
-        </div>
-      </SectionShell>
-
-      <SectionShell
-        description="The app is designed to make future data upgrades cheap rather than painful."
-        eyebrow="Architecture"
-        title="Expansion path"
-      >
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-[1.6rem] border border-white/10 bg-white/5 p-5">
-            <h3 className="font-display text-2xl uppercase tracking-[0.05em] text-white">Data roadmap</h3>
-            <div className="mt-4 space-y-3 text-sm leading-7 text-white/66">
-              <p>Swap local seed data for Supabase-backed normalized tables without changing most UI components.</p>
-              <p>Replace modeled platform splits with better research-backed allocations as stronger sources become available.</p>
-              <p>Pull structured metadata from IGDB, RAWG, or MobyGames when credentials and attribution rules are in place.</p>
-            </div>
-          </div>
-          <div className="rounded-[1.6rem] border border-white/10 bg-white/5 p-5">
-            <h3 className="font-display text-2xl uppercase tracking-[0.05em] text-white">Asset roadmap</h3>
-            <div className="mt-4 space-y-3 text-sm leading-7 text-white/66">
-              <p>All visual assets run through centralized config, so backgrounds, logos, gallery strips, and fallbacks can be swapped cleanly.</p>
-              <p>Image attribution rules can be added at the asset-record level without rewriting page components.</p>
-              <p>Remote imagery is allowed by `next.config.ts`, but the MVP ships with local SVG scenes so it runs immediately.</p>
-            </div>
-          </div>
-        </div>
-      </SectionShell>
+export default function Methodology() {
+  return <>
+    <div className="rs-head">
+      <span className="rs-label">Sources &amp; methodology · {formatLongDate(watchAsOf)}</span>
+      <h1>Behind the numbers</h1>
+      <p>GTA VI has several headline figures. Each one answers a different question. Choose a source below to check the original report.</p>
     </div>
-  );
+    <section className="grid gap-4 lg:grid-cols-3" aria-label="GTA VI sales example">
+      {[
+        ["Publisher report", "$" + launch.valueM / 1000 + "B", "Rockstar’s estimate of worldwide retail sales through launch day. The announcement gives a separate figure for pre-release copies.", "Rockstar Games", launch.sourceUrl, "var(--gold)"],
+        ["Independent estimate", estimate.copies / 1e6 + "M copies", "Alinea’s estimate of purchases by players in under a month. Adding the pre-release copies would count those buyers twice.", "Alinea Analytics", estimate.url, "#ff91bf"],
+        ["Our model", "Platform splits", "The dashboard allocates sales across consoles and regions using assumptions. A dated analyst breakdown can cover a different period.", "Model audit", "/dashboard?tab=model-audit", "#a5cdfd"]
+      ].map(([type,value,body,label,path,color]) => <article className="rs-panel flex flex-col items-start p-6 md:p-7" key={type}>
+        <span className="rs-label" style={{color}}>{type}</span>
+        <h2 className="rs-title mt-4">{value}</h2>
+        <p className="mb-6 mt-3 flex-1 text-[15px] leading-6 text-zinc-300">{body}</p>
+        {path.startsWith("/") ? <Link className="rs-link" href={path}>{label} <ArrowRight size={16}/></Link>
+          : <a className="rs-link" href={path} target="_blank" rel="noreferrer">{label} <ArrowUpRight size={16}/></a>}
+      </article>)}
+    </section>
+    <section className="my-12 grid gap-8 lg:grid-cols-[1fr_2fr]">
+      <div>
+        <p className="rs-label mb-3">{currentModelVersion}</p>
+        <h2 className="rs-title">Reading the charts</h2>
+        <div className="mt-6 flex flex-col items-start gap-4">
+          <Link href="/records" className="rs-link">{officialSalesEvents.length} milestones and {launchRecords.length} launch records <ArrowRight size={16}/></Link>
+          <Link href="/admin/source-review" className="rs-link">Review source details <ArrowRight size={16}/></Link>
+          <Link href="/data-lab" className="rs-link">Run your own SQL query <ArrowRight size={16}/></Link>
+        </div>
+      </div>
+      <div className="divide-y divide-white/15 border-y border-white/15">
+        {topics.map(([question, answer]) => <details key={question} className="py-5" open={question === topics[0][0]}>
+          <summary className="cursor-pointer text-lg font-semibold hover:text-amber-400">{question}</summary>
+          <p className="mt-3 max-w-3xl leading-7 text-zinc-300">{answer}</p>
+        </details>)}
+      </div>
+    </section>
+  </>;
 }

@@ -4,14 +4,14 @@ import { Suspense } from "react";
 import { DashboardClient } from "@/components/dashboard/dashboard-client";
 
 export const metadata: Metadata = {
-  title: "Atlas",
+  title: "Sales dashboard",
   description:
-    "Filter Rockstar's catalog by franchise, platform, era, and data mode with visible provenance and confidence reads."
+    "Rank Rockstar titles by sales, compare franchises and explore modeled hardware splits. Check original reports and download filtered results."
 };
 
 export default function DashboardPage() {
   return (
-    <Suspense fallback={<div className="rounded-[2rem] border border-white/10 bg-black/25 p-6 text-sm text-white/60">Loading dashboard...</div>}>
+    <Suspense fallback={<div className="py-12 text-white/70" role="status">Loading sales data…</div>}>
       <DashboardClient />
     </Suspense>
   );

@@ -1,192 +1,84 @@
 import { ImageResponse } from "next/og";
 
-type OgMetric = {
-  label: string;
-  value: string;
-};
-
 type OgImageOptions = {
   eyebrow: string;
   title: string;
   description: string;
   accent?: string;
   secondary?: string;
-  metrics?: OgMetric[];
+  metrics: { label: string; value: string; note?: string }[];
+  artwork?: { font?: ArrayBuffer; logo?: string; wide: boolean; image?: string };
 };
 
-const size = {
-  width: 1200,
-  height: 630
-};
+export const size = { width: 1200, height: 630 };
+export const contentType = "image/png";
 
-const contentType = "image/png";
-
-function trimCopy(value: string, maxLength: number) {
-  return value.length > maxLength ? `${value.slice(0, maxLength - 1).trim()}...` : value;
+function excerpt(text: string, length: number) {
+  if (text.length <= length) return text;
+  return text.slice(0, length - 3).replace(/\s+\S*$/, "") + "...";
 }
 
 export function renderRockstarOgImage({
-  eyebrow,
-  title,
-  description,
-  accent = "#f5c84b",
-  secondary = "#ff6f3d",
-  metrics = []
+  eyebrow, title, description, accent = "#ffb600", secondary = "#ff598b", metrics, artwork
 }: OgImageOptions) {
+  const hasArt = !!artwork?.image;
+  const font = artwork?.font;
+  const heading = {
+    fontFamily: font ? "Anton" : "sans-serif",
+    textTransform: "uppercase" as const,
+    fontWeight: font ? 400 : 700,
+    lineHeight: 1.08,
+    letterSpacing: font ? 1 : -1
+  };
+  const titleSize = font
+    ? title.length > 42 ? 56 : title.length > 25 ? 76 : 90
+    : title.length > 34 ? 56 : 68;
   return new ImageResponse(
-    (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          padding: 48,
-          color: "white",
-          background:
-            "radial-gradient(circle at 16% 18%, rgba(245,200,75,0.2), transparent 30%), radial-gradient(circle at 86% 22%, rgba(255,111,61,0.16), transparent 28%), linear-gradient(135deg, #020202 0%, #090907 48%, #151207 100%)",
-          fontFamily: "Arial",
-          position: "relative",
-          overflow: "hidden"
-        }}
-      >
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            display: "flex",
-            opacity: 0.14,
-            backgroundImage:
-              "linear-gradient(90deg, rgba(255,255,255,0.12) 1px, transparent 1px), linear-gradient(0deg, rgba(255,255,255,0.1) 1px, transparent 1px)",
-            backgroundSize: "44px 44px"
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            right: -80,
-            top: -120,
-            width: 520,
-            height: 520,
-            borderRadius: 260,
-            background: `radial-gradient(circle, ${accent}55, transparent 64%)`
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            left: -100,
-            bottom: -180,
-            width: 620,
-            height: 420,
-            borderRadius: 260,
-            background: `radial-gradient(circle, ${secondary}40, transparent 68%)`
-          }}
-        />
-
-        <div
-          style={{
-            width: "100%",
-            height: "100%",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-            border: "1px solid rgba(255,255,255,0.24)",
-            borderRadius: 34,
-            padding: 42,
-            background: "rgba(0,0,0,0.44)",
-            boxShadow: "0 30px 90px rgba(0,0,0,0.48)",
-            position: "relative"
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-              <div
-                style={{
-                  width: 56,
-                  height: 56,
-                  borderRadius: 14,
-                  background: "#f5c84b",
-                  color: "#080808",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: 32,
-                  fontWeight: 900,
-                  letterSpacing: -2
-                }}
-              >
-                R
-              </div>
-              <div style={{ display: "flex", flexDirection: "column" }}>
-                <div style={{ fontSize: 14, letterSpacing: 8, textTransform: "uppercase", color: "rgba(255,255,255,0.72)" }}>
-                  Rockstar Sales Universe
-                </div>
-                <div style={{ marginTop: 8, fontSize: 11, letterSpacing: 4, textTransform: "uppercase", color: "rgba(255,255,255,0.42)" }}>
-                  Release atlas, sales model, source audit
-                </div>
-              </div>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                border: "1px solid rgba(255,255,255,0.2)",
-                borderRadius: 999,
-                padding: "10px 16px",
-                fontSize: 12,
-                letterSpacing: 4,
-                textTransform: "uppercase",
-                color: "rgba(255,255,255,0.72)"
-              }}
-            >
-              Portfolio Demo
-            </div>
-          </div>
-
-          <div style={{ display: "flex", flexDirection: "column", maxWidth: 780 }}>
-            <div style={{ fontSize: 14, letterSpacing: 7, textTransform: "uppercase", color: accent }}>{eyebrow}</div>
-            <div
-              style={{
-                marginTop: 18,
-                fontSize: title.length > 34 ? 58 : 72,
-                lineHeight: 0.9,
-                letterSpacing: -2,
-                textTransform: "uppercase",
-                fontWeight: 900
-              }}
-            >
-              {trimCopy(title, 58)}
-            </div>
-            <div style={{ marginTop: 24, maxWidth: 720, fontSize: 25, lineHeight: 1.35, color: "rgba(255,255,255,0.72)" }}>
-              {trimCopy(description, 150)}
-            </div>
-          </div>
-
-          <div style={{ display: "flex", justifyContent: "space-between", gap: 14 }}>
-            {(metrics.length ? metrics : [{ label: "Mode", value: "Official + modeled" }, { label: "Trust", value: "Source-first" }, { label: "Stack", value: "Next.js" }]).slice(0, 4).map((metric) => (
-              <div
-                key={metric.label}
-                style={{
-                  flex: 1,
-                  display: "flex",
-                  flexDirection: "column",
-                  border: "1px solid rgba(255,255,255,0.14)",
-                  borderRadius: 18,
-                  padding: 18,
-                  background: "rgba(255,255,255,0.055)"
-                }}
-              >
-                <div style={{ fontSize: 11, letterSpacing: 4, textTransform: "uppercase", color: "rgba(255,255,255,0.42)" }}>
-                  {metric.label}
-                </div>
-                <div style={{ marginTop: 8, fontSize: 26, fontWeight: 900, color: "white" }}>{metric.value}</div>
-              </div>
-            ))}
-          </div>
+    <div style={{
+      width: "100%", height: "100%", display: "flex", flexDirection: "column",
+      overflow: "hidden", position: "relative", background: "#0d0d10", color: "white"
+    }}>
+      <div style={{
+        position: "absolute", top: 0, left: 0, right: 0, height: 468, display: "flex",
+        background: `linear-gradient(108deg, #0d0d10, ${secondary}40)`
+      }}>
+        {artwork?.image && (artwork.wide ? (
+          <img alt="" src={artwork.image} width={820} height={468} style={{ position: "absolute", right: -100, top: 0, objectFit: "cover" }} />
+        ) : (
+          <img alt="" src={artwork.image} width={292} height={365} style={{
+            position: "absolute", right: 72, top: 52, borderRadius: 12, objectFit: "cover"
+          }} />
+        ))}
+        {artwork?.wide && (
+          <div style={{ position: "absolute", top: 0, left: 0, width: 1200, height: 468, display: "flex", background: "linear-gradient(90deg, #0d0d10 40%, #0d0d10cc 52%, #0d0d1000 76%)" }} />
+        )}
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", height: 468, padding: "44px 64px 46px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+          {artwork?.logo
+            ? <img alt="" src={artwork.logo} width={54} height={50} />
+            : <div style={{ display: "flex", width: 9, height: 34, background: "#ffb600" }} />}
+          <div style={{ ...heading, fontSize: font ? 27 : 30, letterSpacing: 1 }}>Rockstar Sales Universe</div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", width: hasArt ? 684 : 998 }}>
+          <div style={{ fontSize: 19, letterSpacing: 2, textTransform: "uppercase", color: accent }}>{eyebrow}</div>
+          <div style={{ ...heading, marginTop: 17, fontSize: titleSize, width: /^Grand Theft Auto [IVX]+$/.test(title) ? 610 : "100%" }}>{title}</div>
+          <div style={{
+            marginTop: 18, width: hasArt ? 640 : 960, fontSize: font ? 20 : 24, lineHeight: 1.4, letterSpacing: .3, color: "#dbdbe0"
+          }}>{excerpt(description, title.length > 42 ? 65 : 120)}</div>
         </div>
       </div>
-    ),
-    size
+
+      <div style={{ display: "flex", margin: "0 64px", paddingTop: 28, borderTop: "1px solid #ffffff45" }}>
+        {metrics.slice(0, 4).map(({ label, value, note }, i) => (
+          <div key={label + i} style={{ flex: 1, display: "flex", flexDirection: "column", paddingRight: 12 }}>
+            <div style={{ fontSize: 17, letterSpacing: .5, color: "#d6d6dc" }}>{label}</div>
+            <div style={{ ...heading, marginTop: 7, fontSize: 39, color: i === 0 ? accent : "#ffffff" }}>{value}</div>
+            {note && <div style={{ marginTop: 9, color: "#bdbdc4", fontSize: 15, letterSpacing: .6 }}>{note}</div>}
+          </div>
+        ))}
+      </div>
+    </div>,
+    font ? { ...size, fonts: [{ name: "Anton", data: font, weight: 400 }] } : size
   );
 }
-
-export { contentType, size };

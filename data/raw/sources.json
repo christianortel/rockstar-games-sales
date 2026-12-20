@@ -1,13 +1,423 @@
 [
   {
+    "id": "rockstar-vi-release",
+    "sourceName": "Rockstar Games · GTA VI released",
+    "sourceUrl": "https://www.take2games.com/ir/news/grand-theft-auto-vi-now-available",
+    "sourceType": "official_catalog",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "November 19, 2026 announcement confirming PS5 and Xbox Series X|S availability."
+  },
+  {
+    "id": "rockstar-vi-launch",
+    "sourceName": "Rockstar Games · GTA VI launch sales",
+    "sourceUrl": "https://www.sec.gov/Archives/edgar/data/946581/000162828026075217/exhibit9918k.htm",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "November 20, 2026. Take-Two Form 8-K, Exhibit 99.1. Worldwide retail value is a company estimate through November 19."
+  },
+  {
+    "id": "alinea-dec-2026",
+    "sourceName": "Alinea Analytics · PC & Console Year in Review",
+    "sourceUrl": "https://alineaanalytics.substack.com/p/insights-from-our-pc-and-console",
+    "sourceType": "market_research",
+    "trustTier": 2,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": true,
+    "notes": "December 18, 2026. Alinea estimates 61.8 million GTA VI copies sold to customers and over $5.4 billion in gross sales. The PS5 percentage here describes revenue."
+  },
+  {
+    "id": "vice-vi-platforms",
+    "sourceName": "VICE · GTA VI console split",
+    "sourceUrl": "https://www.vice.com/en/article/gta-6-sales-so-far-december-2026/",
+    "sourceType": "market_research",
+    "trustTier": 2,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": true,
+    "notes": "December 14, 2026 snapshot of Alinea estimates, as reported by VICE. The model carries its 76.3% PS5 and 23.7% Xbox unit shares forward to December 18."
+  },
+  {
+    "id": "ttwo-investor-nov-2026",
+    "sourceName": "Take-Two investor presentation · November 2026",
+    "sourceUrl": "https://ir.take2games.com/static-files/c4c4f7f0-6a7c-4159-b97f-089a76580c38",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Pages 11–12. Worldwide cumulative units reported before GTA VI launched. Take-Two uses “sold” on both slides. Dated by the investor call."
+  },
+  {
+    "id": "ttwo-investor-aug-2026",
+    "sourceName": "Take-Two investor presentation · August 2026",
+    "sourceUrl": "https://ir.take2games.com/static-files/bb209a20-c845-4444-86ae-b5330f69dbeb",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Pages 11–12. Worldwide cumulative sell-in thresholds for GTA V, Red Dead Redemption 2 and both franchises. Dated by the investor call."
+  },
+  {
+    "id": "ttwo-investor-may-2026",
+    "sourceName": "Take-Two investor presentation · May 2026",
+    "sourceUrl": "https://ir.take2games.com/static-files/0e369b39-2afc-4a88-b917-7799cd6ac566",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Pages 11–12. Worldwide cumulative sell-in thresholds for GTA V, Red Dead Redemption 2 and both franchises. Dated by the investor call."
+  },
+  {
     "id": "ttwo-investor-feb-2026",
-    "sourceName": "Take-Two Investor Presentation - February 2026",
+    "sourceName": "Take-Two investor presentation · February 2026",
     "sourceUrl": "https://ir.take2games.com/static-files/98e1567f-07f8-4e07-9444-2cd954cabe57",
     "sourceType": "investor_relations",
     "trustTier": 1,
-    "accessedAt": "2026-03-17",
+    "accessedAt": "2026-12-19",
     "attributionRequired": false,
-    "notes": "Official February 2026 investor presentation with franchise and title sell-in milestones for Grand Theft Auto and Red Dead Redemption."
+    "notes": "Pages 11–12. Worldwide cumulative sell-in thresholds for GTA V, Red Dead Redemption 2 and both franchises. Dated by the investor call."
+  },
+  {
+    "id": "ttwo-investor-nov-2025",
+    "sourceName": "Take-Two investor presentation · November 2025",
+    "sourceUrl": "https://ir.take2games.com/static-files/2b782ec8-e583-4f7b-a213-86f2d1dbce40",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Pages 11–12. Worldwide cumulative sell-in thresholds for GTA V, Red Dead Redemption 2 and both franchises. Dated by the investor call."
+  },
+  {
+    "id": "ttwo-investor-aug-2025",
+    "sourceName": "Take-Two investor presentation · August 2025",
+    "sourceUrl": "https://ir.take2games.com/static-files/4caa8ce3-9cd2-45d5-b267-593e2391801f",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Pages 11–12. Worldwide cumulative sell-in thresholds for GTA V, Red Dead Redemption 2 and both franchises. Dated by the investor call."
+  },
+  {
+    "id": "ttwo-investor-may-2025",
+    "sourceName": "Take-Two investor presentation · May 2025",
+    "sourceUrl": "https://ir.take2games.com/static-files/e8841ad4-15c4-4572-b4c4-0df5548df6ba",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Pages 11–12. Worldwide cumulative sell-in thresholds for GTA V, Red Dead Redemption 2 and both franchises. Dated by the investor call."
+  },
+  {
+    "id": "ttwo-investor-feb-2025",
+    "sourceName": "Take-Two investor presentation · February 2025",
+    "sourceUrl": "https://ir.take2games.com/static-files/3ae54582-44bf-4163-9024-4da314c31541",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Pages 11–12. Worldwide cumulative sell-in thresholds for GTA V, Red Dead Redemption 2 and both franchises. Dated by the investor call."
+  },
+  {
+    "id": "ttwo-investor-nov-2024",
+    "sourceName": "Take-Two investor presentation · November 2024",
+    "sourceUrl": "https://ir.take2games.com/static-files/0c0e2b58-bd8c-43f6-a844-c0041ff9c8dd",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Pages 11–12. Worldwide cumulative sell-in thresholds for GTA V, Red Dead Redemption 2 and both franchises. Dated by the investor call."
+  },
+  {
+    "id": "ttwo-investor-aug-2024",
+    "sourceName": "Take-Two investor presentation · August 2024",
+    "sourceUrl": "https://ir.take2games.com/static-files/9eb38a0e-f871-4c59-8af2-c0c41ca99c07",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Pages 11–12. Worldwide cumulative sell-in thresholds for GTA V, Red Dead Redemption 2 and both franchises. Dated by the investor call."
+  },
+  {
+    "id": "ttwo-investor-may-2024",
+    "sourceName": "Take-Two investor presentation · May 2024",
+    "sourceUrl": "https://ir.take2games.com/static-files/75cef79f-3814-4a46-9748-53db35eda24a",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Pages 11–12. Worldwide cumulative sell-in thresholds for GTA V, Red Dead Redemption 2 and both franchises. Dated by the investor call."
+  },
+  {
+    "id": "ttwo-investor-feb-2024",
+    "sourceName": "Take-Two investor presentation · February 2024",
+    "sourceUrl": "https://ir.take2games.com/static-files/f3fdf5c5-663b-4ac2-8924-d63dc410c60a",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Pages 11–12. Worldwide cumulative sell-in thresholds for GTA V, Red Dead Redemption 2 and both franchises. Dated by the investor call."
+  },
+  {
+    "id": "ttwo-investor-nov-2023",
+    "sourceName": "Take-Two investor presentation · November 2023",
+    "sourceUrl": "https://ir.take2games.com/static-files/08f13511-2824-4d6e-9571-c857636f7ca6",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Pages 11–12. Worldwide cumulative sell-in thresholds for GTA V, Red Dead Redemption 2 and both franchises. Dated by the investor call."
+  },
+  {
+    "id": "ttwo-investor-aug-2023",
+    "sourceName": "Take-Two investor presentation · August 2023",
+    "sourceUrl": "https://ir.take2games.com/static-files/5b553a1c-0ba3-4395-9dbd-879800c09de3",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Pages 11–12. Worldwide cumulative sell-in thresholds for GTA V, Red Dead Redemption 2 and both franchises. Dated by the investor call."
+  },
+  {
+    "id": "ttwo-investor-may-2023",
+    "sourceName": "Take-Two investor presentation · May 2023",
+    "sourceUrl": "https://ir.take2games.com/static-files/f04c0f81-91d9-4792-a05f-c11d244c96c3",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Pages 11–12. Worldwide cumulative sell-in thresholds for GTA V, Red Dead Redemption 2 and both franchises. Dated by the investor call."
+  },
+  {
+    "id": "ttwo-investor-feb-2023",
+    "sourceName": "Take-Two investor presentation · February 2023",
+    "sourceUrl": "https://ir.take2games.com/static-files/d3c256b7-f04c-4699-89f2-e04e224420e2",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Pages 10–11. Worldwide cumulative sell-in thresholds for GTA V, Red Dead Redemption 2 and both franchises. Dated by the investor call."
+  },
+  {
+    "id": "ttwo-investor-nov-2022",
+    "sourceName": "Take-Two investor presentation · November 2022",
+    "sourceUrl": "https://ir.take2games.com/static-files/f0f9ff64-0b90-4781-bd7c-76e016e03a1e",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Pages 10–11. Worldwide cumulative sell-in thresholds for GTA V, Red Dead Redemption 2 and both franchises. Dated by the investor call."
+  },
+  {
+    "id": "ttwo-investor-aug-2022",
+    "sourceName": "Take-Two investor presentation · August 2022",
+    "sourceUrl": "https://ir.take2games.com/static-files/79bc5b0a-2091-483f-9ac5-aa4cab0a1cac",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Pages 10–11. Worldwide cumulative sell-in thresholds for GTA V, Red Dead Redemption 2 and both franchises. Dated by the investor call."
+  },
+  {
+    "id": "ttwo-investor-may-2022",
+    "sourceName": "Take-Two investor presentation · May 2022",
+    "sourceUrl": "https://ir.take2games.com/static-files/99aa6172-76d8-4057-a14d-d17287e060f8",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Pages 10–11. Worldwide cumulative sell-in thresholds for GTA V, Red Dead Redemption 2 and both franchises. Dated by the investor call."
+  },
+  {
+    "id": "ttwo-investor-feb-2022",
+    "sourceName": "Take-Two investor presentation · February 2022",
+    "sourceUrl": "https://ir.take2games.com/static-files/76f4bbac-7caf-4a5c-978c-26947aa09610",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Pages 10–11. Worldwide cumulative sell-in thresholds for GTA V, Red Dead Redemption 2 and both franchises. Dated by the investor call."
+  },
+  {
+    "id": "ttwo-investor-nov-2021",
+    "sourceName": "Take-Two investor presentation · November 2021",
+    "sourceUrl": "https://ir.take2games.com/static-files/4c78aa17-9d91-4405-9efc-428b3b665c06",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Pages 10–11. Worldwide cumulative sell-in thresholds for GTA V, Red Dead Redemption 2 and both franchises. Dated by the investor call."
+  },
+  {
+    "id": "ttwo-investor-aug-2021",
+    "sourceName": "Take-Two investor presentation · August 2021",
+    "sourceUrl": "https://ir.take2games.com/static-files/557a2e9d-18dd-47bf-a1cd-7a82903ff967",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Pages 10–11. Worldwide cumulative sell-in thresholds for GTA V, Red Dead Redemption 2 and both franchises. Dated by the investor call."
+  },
+  {
+    "id": "ttwo-investor-may-2021",
+    "sourceName": "Take-Two investor presentation · May 2021",
+    "sourceUrl": "https://ir.take2games.com/static-files/38406a48-86bf-46c8-b736-828d8e95b968",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Pages 10–11. Worldwide cumulative sell-in thresholds for GTA V, Red Dead Redemption 2 and both franchises. Dated by the investor call."
+  },
+  {
+    "id": "ttwo-2020-08-03",
+    "sourceName": "Take-Two · Q1 FY2021 Form 10-Q",
+    "sourceUrl": "https://www.sec.gov/Archives/edgar/data/946581/000162828020011493/ttwo-20200630.htm",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Historical sell-in milestones disclosed on 2020-08-03. Each figure is cumulative through the associated report."
+  },
+  {
+    "id": "ttwo-2019-08-05",
+    "sourceName": "Take-Two · Q1 FY2020 Form 10-Q",
+    "sourceUrl": "https://www.sec.gov/Archives/edgar/data/946581/000162828019010011/ttwo10q063019.htm",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Historical sell-in milestones disclosed on 2019-08-05. Each figure is cumulative through the associated report."
+  },
+  {
+    "id": "ttwo-2018-11-07",
+    "sourceName": "Take-Two · Q2 FY2019 Form 10-Q",
+    "sourceUrl": "https://www.sec.gov/Archives/edgar/data/946581/000162828018013920/ttwo10q09302018.htm",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Historical sell-in milestones disclosed on 2018-11-07. Each figure is cumulative through the associated report."
+  },
+  {
+    "id": "ttwo-2018-11-07-results",
+    "sourceName": "Take-Two · Q2 FY2019 results",
+    "sourceUrl": "https://www.sec.gov/Archives/edgar/data/946581/000110465918066661/a18-39670_1ex99d1.htm",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Historical sell-in milestones disclosed on 2018-11-07. Each figure is cumulative through the associated report."
+  },
+  {
+    "id": "ttwo-2017-11-07",
+    "sourceName": "Take-Two · Q2 FY2018 results",
+    "sourceUrl": "https://www.sec.gov/Archives/edgar/data/946581/000110465917066643/a17-26073_1ex99d1.htm",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Historical sell-in milestones disclosed on 2017-11-07. Each figure is cumulative through the associated report."
+  },
+  {
+    "id": "ttwo-2017-08-16",
+    "sourceName": "Take-Two · August 2017 investor presentation",
+    "sourceUrl": "https://ir.take2games.com/static-files/17730a89-6e6b-4f53-9ba5-ee2296b32340#page=8",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Historical sell-in milestones disclosed on 2017-08-16. Each figure is cumulative through the associated report."
+  },
+  {
+    "id": "ttwo-2016-09-06",
+    "sourceName": "Take-Two · September 2016 investor presentation",
+    "sourceUrl": "https://ir.take2games.com/static-files/913848eb-64a5-44c2-bf3c-742b21912967#page=7",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Historical sell-in milestones disclosed on 2016-09-06. Each figure is cumulative through the associated report."
+  },
+  {
+    "id": "ttwo-2015-05-18",
+    "sourceName": "Take-Two · FY2015 results",
+    "sourceUrl": "https://www.sec.gov/Archives/edgar/data/946581/000110465915039036/a15-12207_1ex99d1.htm",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Historical sell-in milestones disclosed on 2015-05-18. Each figure is cumulative through the associated report."
+  },
+  {
+    "id": "ttwo-2014-05-13",
+    "sourceName": "Take-Two · FY2014 results",
+    "sourceUrl": "https://ir.take2games.com/static-files/17d82a17-18ee-4282-967b-4cc55d9c4a50#page=2",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Historical sell-in milestones disclosed on 2014-05-13. Each figure is cumulative through the associated report."
+  },
+  {
+    "id": "ttwo-2014-02-03",
+    "sourceName": "Take-Two · Q3 FY2014 results",
+    "sourceUrl": "https://ir.take2games.com/static-files/0d591eaa-78bd-4d2c-b7d6-aedb155fb668#page=3",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Historical sell-in milestones disclosed on 2014-02-03. Each figure is cumulative through the associated report."
+  },
+  {
+    "id": "ttwo-2013-10-29",
+    "sourceName": "Take-Two · Q2 FY2014 results",
+    "sourceUrl": "https://ir.take2games.com/node/16241/pdf#page=1",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Historical sell-in milestones disclosed on 2013-10-29. Each figure is cumulative through the associated report."
+  },
+  {
+    "id": "ttwo-2013-05-30",
+    "sourceName": "Take-Two · May 2013 presentation",
+    "sourceUrl": "https://ir.take2games.com/static-files/18085a11-9e49-493e-8549-3debc5568882#page=11",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Historical sell-in milestones disclosed on 2013-05-30. Each figure is cumulative through the associated report."
+  },
+  {
+    "id": "ttwo-2012-07-31",
+    "sourceName": "Take-Two · Q1 FY2013 results",
+    "sourceUrl": "https://ir.take2games.com/static-files/8e408869-707e-4152-95f7-1504850fe316#page=3",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Historical sell-in milestones disclosed on 2012-07-31. Each figure is cumulative through the associated report."
+  },
+  {
+    "id": "ttwo-2012-02-02",
+    "sourceName": "Take-Two · Q3 FY2012 results",
+    "sourceUrl": "https://ir.take2games.com/static-files/f8662c21-fe8a-4386-b30c-3f95739da5dd#page=4",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Historical sell-in milestones disclosed on 2012-02-02. Each figure is cumulative through the associated report."
+  },
+  {
+    "id": "ttwo-2004-10-25",
+    "sourceName": "Take-Two · San Andreas shipping announcement",
+    "sourceUrl": "https://ir.take2games.com/static-files/0ecdda36-46b7-48bb-8bac-3a67811ef473#page=1",
+    "sourceType": "investor_relations",
+    "trustTier": 1,
+    "accessedAt": "2026-12-19",
+    "attributionRequired": false,
+    "notes": "Historical units milestones disclosed on 2004-10-25. Each figure is cumulative through the associated report."
   },
   {
     "id": "ttwo-q3-2026-release",
@@ -61,12 +471,12 @@
   },
   {
     "id": "manual-model-v1",
-    "sourceName": "Manual Modeling Layer v1",
-    "sourceUrl": "https://example.com/manual-model-v1",
+    "sourceName": "Catalog sales model",
+    "sourceUrl": "/methodology",
     "sourceType": "manual_model",
     "trustTier": 3,
-    "accessedAt": "2026-03-17",
+    "accessedAt": "2026-12-19",
     "attributionRequired": false,
-    "notes": "Internal modeling layer used for platform and regional splits where Rockstar and Take-Two have not disclosed exact values."
+    "notes": "Internal assumptions for undisclosed unit totals, regional and platform shares, annual weights and selling prices."
   }
 ]

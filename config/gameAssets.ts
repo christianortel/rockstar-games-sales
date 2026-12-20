@@ -1,6 +1,18 @@
 import { GameAsset } from "@/types/domain";
 
 export const gameAssets: Record<string, GameAsset> = {
+  gta_vi: {
+    gameId: "gta_vi",
+    backgroundImage: "/images/games/leonida.webp",
+    heroImage: "/images/games/leonida.webp",
+    posterImage: "/images/covers/gta-vi.webp",
+    galleryImages: ["/images/games/gta-vi-jason-lucia-01.jpg"],
+    accentColor: "#ff89bb",
+    overlayStyle: "neon-haze",
+    cardStyle: "glass-neon",
+    backgroundPosition: "center top",
+    fallbackGradient: "linear-gradient(135deg, #140e17, #70234a, #eca371)"
+  },
   gta_v: {
     gameId: "gta_v",
     backgroundImage: "/images/games/heist-gold-scene.svg",

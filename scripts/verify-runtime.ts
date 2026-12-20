@@ -2,6 +2,10 @@ const baseUrl = process.env.APP_BASE_URL ?? "http://localhost:3000";
 
 const routes = [
   { path: "/", type: "html" },
+  { path: "/games", type: "html" },
+  { path: "/records", type: "html" },
+  { path: "/records?series=gta_vi", type: "html" },
+  { path: "/online", type: "html" },
   { path: "/dashboard", type: "html" },
   { path: "/dashboard?tab=titles&sort=confidence&dir=asc", type: "html" },
   { path: "/dashboard?tab=sources", type: "html" },
@@ -12,6 +16,7 @@ const routes = [
   { path: "/methodology", type: "html" },
   { path: "/admin/source-review", type: "html" },
   { path: "/game/grand-theft-auto-v", type: "html" },
+  { path: "/game/grand-theft-auto-vi", type: "html" },
   { path: "/game/red-dead-redemption-2", type: "html" },
   { path: "/game/bully", type: "html" },
   { path: "/game/la-noire", type: "html" },
@@ -22,6 +27,7 @@ const routes = [
   { path: "/data-lab/opengraph-image", type: "image" },
   { path: "/methodology/opengraph-image", type: "image" },
   { path: "/game/grand-theft-auto-v/opengraph-image", type: "image" },
+  { path: "/game/grand-theft-auto-vi/opengraph-image", type: "image" },
   { path: "/game/red-dead-redemption-2/opengraph-image", type: "image" },
   { path: "/game/bully/opengraph-image", type: "image" },
   { path: "/game/la-noire/opengraph-image", type: "image" }

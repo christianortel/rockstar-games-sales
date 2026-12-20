@@ -180,19 +180,16 @@ APP_BASE_URL="https://your-production-domain" npm run app:verify
 
 ## 9. Refresh Checkpoint
 
-The current official baseline is:
+The [November 9, 2026 investor deck](https://ir.take2games.com/static-files/c4c4f7f0-6a7c-4159-b97f-089a76580c38#page=11) gives the last pre-launch GTA V and RDR2 milestones. The [November 20 launch release](https://www.sec.gov/Archives/edgar/data/946581/000162828026075217/exhibit9918k.htm) covers GTA VI retail spending through 2026-11-19 and copies sold before launch. The [December 18 Alinea update](https://alineaanalytics.substack.com/p/insights-from-our-pc-and-console) supplies estimates of sell-through and gross sales.
 
-```text
-Take-Two Q3 FY2026 / February 2026 investor materials, as of 2026-02-03.
-```
+Check [Take-Two's quarterly archive](https://www.take2games.com/ir/quarterly-earnings) by 2027-02-01. This is an internal review reminder. Take-Two had not announced the next call date as of the December 19 review.
 
-The next official refresh checkpoint is:
+For GTA V and Red Dead Redemption 2, the yearly model uses the change between each reporting year's last available cumulative thresholds. Those dates vary, so the change measures growth between updates. The model allocates it to released platforms in proportion to each platform's remaining estimated lifetime units. Validation checks every year against its dated milestone and every platform against its assumed lifetime share. Adjust those shares if a new milestone cannot fit the platforms then available. All regional and platform allocations remain estimates.
 
-```text
-Take-Two Q4 and fiscal year 2026 results on 2026-05-21.
-```
-
-After that date, refresh the official anchors before presenting the app as current.
+1. Check each new disclosure against the linked document. Record the source ID, URL and review date in `data/raw/sources.json`. Keep thresholds such as “nearly” and “over” with the numbers. Use the investor call date for quarterly snapshots.
+2. Add observations to `data/raw/official-sales-events.json`. Preserve the difference between units, retail dollars, pre-orders and sales to consumers. Record the four quarterly thresholds in `data/raw/official-anchor-fixtures.json` for the transcript checks. The parser reads reviewed transcripts, not PDFs.
+3. Update the review date and reminders in `data/normalized/seed.ts` and `lib/data/freshness.ts`. Update GTA VI estimates in `data/normalized/rockstar-watch.ts` and the catalog benchmark together. Treat each cumulative figure as a replacement for the prior observation in rankings. Never sum observations over time.
+4. Run `npm run data:ingest -- --record-review=YYYY-MM-DD` with the date of the review. This records a fingerprint of the reviewed local citation and observations. The regular ingestion command checks those fingerprints and retrieves the remaining HTTP sources. It does not extract or approve new sales figures.
 
 Before writing any refreshed enrichment metadata, prove the live lookup path is non-mutating:
 

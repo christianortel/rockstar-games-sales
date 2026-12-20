@@ -1,6 +1,7 @@
 import { DashboardGameRow, DataMode, DerivedSalesFact, FilterState, MetricMode } from "@/types/domain";
 
 import { formatMillions } from "@/lib/formatters";
+import { matchesGame } from "@/lib/game-search";
 
 export function resolveUnits(row: DashboardGameRow, dataMode: DataMode) {
   if (dataMode === "confirmed") return row.confirmedUnitsM ?? 0;
@@ -21,16 +22,13 @@ export function filterDashboardRows(rows: DashboardGameRow[], filters: FilterSta
     const matchesCoverage =
       filters.coverage === "all" ||
       (filters.coverage === "analytics" ? row.game.analyticsCoverage !== "catalog_only" : row.game.analyticsCoverage === "catalog_only");
-    const matchesSearch =
-      !filters.search ||
-      row.game.title.toLowerCase().includes(filters.search.toLowerCase()) ||
-      row.game.franchise.toLowerCase().includes(filters.search.toLowerCase());
+    const matchesSearch = matchesGame(row.game, filters.search);
     const matchesYear = row.game.releaseYear >= filters.yearStart && row.game.releaseYear <= filters.yearEnd;
-    const matchesPlatform =
-      filters.platform === "all" || row.platforms.some((platform) => platform.id === filters.platform);
-    const matchesFamily = filters.family === "all" || row.platforms.some((platform) => platform.family === filters.family);
-    const matchesGeneration =
-      filters.generation === "all" || row.platforms.some((platform) => platform.generation === filters.generation);
+    const matchesPlatform = row.platforms.some((platform) =>
+      (filters.platform === "all" || platform.id === filters.platform) &&
+      (filters.family === "all" || platform.family === filters.family) &&
+      (filters.generation === "all" || platform.generation === filters.generation)
+    );
 
     return (
       matchesFranchise &&
@@ -40,9 +38,7 @@ export function filterDashboardRows(rows: DashboardGameRow[], filters: FilterSta
       matchesCoverage &&
       matchesSearch &&
       matchesYear &&
-      matchesPlatform &&
-      matchesFamily &&
-      matchesGeneration
+      matchesPlatform
     );
   });
 }

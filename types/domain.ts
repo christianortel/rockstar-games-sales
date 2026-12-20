@@ -11,7 +11,7 @@ export type ThemeKey =
 
 export type DataMode = "confirmed" | "estimated" | "blended";
 export type MetricMode = "units" | "revenue";
-export type SourceType = "investor_relations" | "official_catalog" | "metadata_api" | "manual_model";
+export type SourceType = "investor_relations" | "official_catalog" | "metadata_api" | "manual_model" | "market_research";
 export type ReviewStatus = "pending" | "approved" | "needs_review" | "documented_exception";
 export type IngestionStatus = "success" | "warning" | "failed";
 export type ModelStep = "lifetime_title_estimate" | "platform_allocation" | "regional_allocation" | "annual_cadence" | "revenue_estimate";
@@ -117,7 +117,8 @@ export interface OfficialSalesEvent {
   franchise?: string;
   metricName: string;
   metricValueM: number;
-  metricUnit: "million_units";
+  metricUnit: "million_units" | "usd_millions";
+  qualifier: "over" | "nearly" | "approximately" | "reported" | "company estimate";
   asOfDate: string;
   sourceId: string;
   sourceName: string;

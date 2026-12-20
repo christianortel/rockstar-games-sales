@@ -1,283 +1,148 @@
 "use client";
 
-import { FilterState, Platform, Region } from "@/types/domain";
+import { RotateCcw, Search, SlidersHorizontal } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 
-import { ModeToggle } from "@/components/ui/mode-toggle";
+import {
+  getDashboardRows, getFranchiseNames, getGameKindOptions, getGenerationOptions,
+  getPlatformFamilyOptions, getPlatformOptions, getRegionOptions,
+  getRockstarRoleOptions, getStatusOptions, getYearBounds
+} from "@/lib/data/repository";
+import type { FilterState } from "@/types/domain";
+import { parseDashboardFilters } from "@/lib/url-state";
+import styles from "./dashboard.module.css";
 
-export function DashboardFilterBar({
-  filters,
-  onChange,
-  onReset,
-  franchises,
-  platforms,
-  families,
-  regions,
-  generations,
-  kinds,
-  roles,
-  statuses,
-  bounds,
-  pending
-}: {
+const bounds = getYearBounds();
+const defaults = parseDashboardFilters(new URLSearchParams(), bounds);
+const presets: { label: string; filters: Partial<FilterState> }[] = [
+  { label: "Official unit totals", filters: { dataMode: "confirmed" } },
+  { label: "PS2 games", filters: { platform: "ps2", kind: "game" } },
+  { label: "Before 2002", filters: { yearEnd: 2001 } },
+  { label: "GTA on PC", filters: { franchise: "Grand Theft Auto", platform: "pc" } }
+];
+const years = Array.from({ length: bounds.max - bounds.min + 1 }, (_, index) => bounds.min + index);
+const labels = (values: string[]) => values.map((id) => ({
+  id, name: id.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase())
+}));
+const franchises = labels(getFranchiseNames());
+const platforms = getPlatformOptions();
+const kinds = labels(getGameKindOptions());
+const families = labels(getPlatformFamilyOptions());
+const regions = getRegionOptions();
+const generations = getGenerationOptions().map((id) => ({ id, name: id.toUpperCase().replace(/^GEN/, "Gen ") }));
+const roles = labels(getRockstarRoleOptions());
+const statuses = labels(getStatusOptions());
+const hasCatalogOnly = getDashboardRows().some((row) => row.game.analyticsCoverage === "catalog_only");
+
+const moreFields = [
+  { key: "family", label: "Platform family", all: "All families", items: families },
+  { key: "generation", label: "Hardware generation", all: "All generations", items: generations },
+  { key: "region", label: "Region", all: "All regions", items: regions },
+  { key: "kind", label: "Release type", all: "Games & add-ons", items: kinds },
+  { key: "role", label: "Rockstar’s role", all: "All roles", items: roles },
+  { key: "status", label: "Release status", all: "All statuses", items: statuses },
+] as const;
+
+type Field = {
+  key: keyof Pick<FilterState, "franchise" | "platform" | "family" | "generation" | "kind" | "role" | "region" | "status" | "coverage">;
+  label: string;
+  all: string;
+  items: { id: string; name: string }[];
+};
+
+export function DashboardFilterBar({ filters, onChange, onReset }: {
   filters: FilterState;
   onChange: (patch: Partial<FilterState>) => void;
   onReset: () => void;
-  franchises: string[];
-  platforms: Platform[];
-  families: string[];
-  regions: Region[];
-  generations: string[];
-  kinds: string[];
-  roles: string[];
-  statuses: string[];
-  bounds: { min: number; max: number };
-  pending?: boolean;
 }) {
-  const years = Array.from({ length: bounds.max - bounds.min + 1 }, (_, index) => bounds.min + index);
-  const presets: Array<{ label: string; patch: Partial<FilterState> }> = [
-    { label: "Interview default", patch: { coverage: "analytics", dataMode: "blended", metricMode: "units", kind: "all", franchise: "all", generation: "all" } },
-    { label: "GTA vs Red Dead", patch: { coverage: "analytics", franchise: "Grand Theft Auto", dataMode: "blended", metricMode: "units" } },
-    { label: "Official anchors only", patch: { coverage: "analytics", dataMode: "confirmed", metricMode: "units", franchise: "all" } },
-    { label: "Highest uncertainty", patch: { coverage: "all", dataMode: "estimated", metricMode: "units", yearStart: bounds.min, yearEnd: 2001 } },
-    { label: "Platform era", patch: { generation: "gen6", yearStart: 2000, yearEnd: 2006, dataMode: "blended" } }
-  ];
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState(filters.search);
+  useEffect(() => { setQuery(filters.search); }, [filters.search]);
+  const extra: Field[] = [...moreFields];
+  if (hasCatalogOnly || filters.coverage !== "all") {
+    extra.push({
+      key: "coverage", label: "Coverage", all: "Entire catalog",
+      items: [{ id: "analytics", name: "Sales data" }, { id: "catalog_only", name: "Catalog only" }]
+    });
+  }
+  const applied = extra.filter(({ key }) => filters[key] !== "all");
+  const yearRange = filters.yearStart !== bounds.min || filters.yearEnd !== bounds.max;
+  const count = applied.length + Number(yearRange);
+
+  function dropdown({ key, label, all, items }: Field) {
+    return (
+      <label key={key}>
+        <span>{label}</span>
+        <select aria-label={label} value={filters[key]} onChange={(event) => onChange({ [key]: event.target.value })}>
+          <option value="all">{all}</option>
+          {items.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+        </select>
+      </label>
+    );
+  }
 
   return (
-    <section className="sticky top-[84px] z-30 rounded-[1.8rem] border border-white/10 bg-[#0a0a0b]/75 p-5 shadow-panel backdrop-blur-2xl">
-      <div className="mb-5 flex flex-wrap gap-2">
-        {presets.map((preset) => (
-          <button
-            key={preset.label}
-            className="rounded-full border border-white/10 bg-white/5 px-3 py-2 text-[11px] uppercase tracking-[0.24em] text-white/72 transition hover:border-white/18 hover:bg-white/10 disabled:opacity-50"
-            disabled={pending}
-            onClick={() => onChange(preset.patch)}
-            type="button"
-          >
-            {preset.label}
+    <section aria-label="Sales filters" className={styles.filters}>
+      <div className={styles.primaryFilters}>
+        <label className={styles.search}>
+          <span>Search</span>
+          <Search size={17} aria-hidden />
+          <input type="search" placeholder="Find a game or series" value={query} onChange={(event) => {
+            setQuery(event.target.value);
+            onChange({ search: event.target.value });
+          }} />
+        </label>
+        {dropdown({ key: "franchise", label: "Franchise", all: "All franchises", items: franchises })}
+        {dropdown({ key: "platform", label: "Platform", all: "All platforms", items: platforms })}
+        <label>
+          <span>Data mode</span>
+          <select aria-label="Data mode" value={filters.dataMode} onChange={(event) => onChange({ dataMode: event.target.value as FilterState["dataMode"] })}>
+            <option value="blended">Blended</option>
+            <option value="confirmed">Confirmed titles</option>
+            <option value="estimated">Estimated</option>
+          </select>
+        </label>
+        <div className={styles.filterActions}>
+          <button className={styles.button} aria-controls="advanced-filters" aria-expanded={open} onClick={() => setOpen(!open)}>
+            <SlidersHorizontal size={16} /> Filters{count > 0 ? " (" + count + ")" : ""}
           </button>
-        ))}
+          <button className={styles.subtle} aria-label="Reset filters" title="Reset filters" onClick={onReset}>
+            <RotateCcw size={17} />
+          </button>
+        </div>
       </div>
-      <div className="grid gap-5 xl:grid-cols-[1.1fr,0.9fr]">
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-          <label className="space-y-2">
-            <span className="text-[11px] uppercase tracking-[0.28em] text-white/45">Search</span>
-            <input
-              className="w-full rounded-[1rem] border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/28 focus:border-white/20 focus:bg-white/[0.07]"
-              onChange={(event) => onChange({ search: event.target.value })}
-              placeholder="Find a title or franchise"
-              value={filters.search}
-            />
-          </label>
-
-          <label className="space-y-2">
-            <span className="text-[11px] uppercase tracking-[0.28em] text-white/45">Franchise</span>
-            <select
-              className="w-full rounded-[1rem] border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none"
-              onChange={(event) => onChange({ franchise: event.target.value })}
-              value={filters.franchise}
-            >
-              <option value="all">All franchises</option>
-              {franchises.map((franchise) => (
-                <option key={franchise} value={franchise}>
-                  {franchise}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="space-y-2">
-            <span className="text-[11px] uppercase tracking-[0.28em] text-white/45">Platform</span>
-            <select
-              className="w-full rounded-[1rem] border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none"
-              onChange={(event) => onChange({ platform: event.target.value })}
-              value={filters.platform}
-            >
-              <option value="all">All platforms</option>
-              {platforms.map((platform) => (
-                <option key={platform.id} value={platform.id}>
-                  {platform.name}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="space-y-2">
-            <span className="text-[11px] uppercase tracking-[0.28em] text-white/45">Platform family</span>
-            <select
-              className="w-full rounded-[1rem] border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none"
-              onChange={(event) => onChange({ family: event.target.value })}
-              value={filters.family}
-            >
-              <option value="all">All platform families</option>
-              {families.map((family) => (
-                <option key={family} value={family}>
-                  {family}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="space-y-2">
-            <span className="text-[11px] uppercase tracking-[0.28em] text-white/45">Region</span>
-            <select
-              className="w-full rounded-[1rem] border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none"
-              onChange={(event) => onChange({ region: event.target.value })}
-              value={filters.region}
-            >
-              <option value="all">All regions</option>
-              {regions.map((region) => (
-                <option key={region.id} value={region.id}>
-                  {region.name}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="space-y-2">
-            <span className="text-[11px] uppercase tracking-[0.28em] text-white/45">Generation</span>
-            <select
-              className="w-full rounded-[1rem] border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none"
-              onChange={(event) => onChange({ generation: event.target.value })}
-              value={filters.generation}
-            >
-              <option value="all">All generations</option>
-              {generations.map((generation) => (
-                <option key={generation} value={generation}>
-                  {generation.toUpperCase()}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="space-y-2">
-            <span className="text-[11px] uppercase tracking-[0.28em] text-white/45">Release type</span>
-            <select
-              className="w-full rounded-[1rem] border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none"
-              onChange={(event) => onChange({ kind: event.target.value })}
-              value={filters.kind}
-            >
-              <option value="all">All release types</option>
-              {kinds.map((kind) => (
-                <option key={kind} value={kind}>
-                  {kind.replace(/_/g, " ")}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="space-y-2">
-            <span className="text-[11px] uppercase tracking-[0.28em] text-white/45">Rockstar role</span>
-            <select
-              className="w-full rounded-[1rem] border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none"
-              onChange={(event) => onChange({ role: event.target.value })}
-              value={filters.role}
-            >
-              <option value="all">All roles</option>
-              {roles.map((role) => (
-                <option key={role} value={role}>
-                  {role.replace(/_/g, " ")}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="space-y-2">
-            <span className="text-[11px] uppercase tracking-[0.28em] text-white/45">Status</span>
-            <select
-              className="w-full rounded-[1rem] border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none"
-              onChange={(event) => onChange({ status: event.target.value })}
-              value={filters.status}
-            >
-              <option value="all">All statuses</option>
-              {statuses.map((status) => (
-                <option key={status} value={status}>
-                  {status}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="space-y-2">
-            <span className="text-[11px] uppercase tracking-[0.28em] text-white/45">Year start</span>
-            <select
-              className="w-full rounded-[1rem] border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none"
-              onChange={(event) => onChange({ yearStart: Number(event.target.value) })}
-              value={filters.yearStart}
-            >
-              {years.map((year) => (
-                <option key={year} value={year}>
-                  {year}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="space-y-2">
-            <span className="text-[11px] uppercase tracking-[0.28em] text-white/45">Year end</span>
-            <select
-              className="w-full rounded-[1rem] border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none"
-              onChange={(event) => onChange({ yearEnd: Number(event.target.value) })}
-              value={filters.yearEnd}
-            >
-              {[...years].reverse().map((year) => (
-                <option key={year} value={year}>
-                  {year}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <div className="flex items-end">
-            <button
-              className="w-full rounded-[1rem] border border-white/10 bg-white/5 px-4 py-3 text-xs uppercase tracking-[0.26em] text-white/78 transition hover:border-white/18 hover:bg-white/10 disabled:opacity-50"
-              disabled={pending}
-              onClick={onReset}
-              type="button"
-            >
-              Reset filters
+      <div className={styles.extra} id="advanced-filters" hidden={!open}>
+        <div className={styles.applied}>
+          {presets.map(({ label, filters: patch }) => (
+            <button key={label} onClick={() => { onChange({ ...defaults, ...patch }); setOpen(false); }}>{label}</button>
+          ))}
+          <Link className={styles.link} href="/compare?games=gta_vi,gta_v,red_dead_redemption_2">GTA vs. Red Dead ↗</Link>
+        </div>
+        {extra.map(dropdown)}
+        <label>
+          <span>Released from</span>
+          <select value={filters.yearStart} onChange={(event) => onChange({ yearStart: +event.target.value })}>
+            {years.map((year) => <option key={year} value={year} disabled={year > filters.yearEnd}>{year}</option>)}
+          </select>
+        </label>
+        <label>
+          <span>Released through</span>
+          <select value={filters.yearEnd} onChange={(event) => onChange({ yearEnd: +event.target.value })}>
+            {years.slice().reverse().map((year) => <option key={year} value={year} disabled={year < filters.yearStart}>{year}</option>)}
+          </select>
+        </label>
+      </div>
+      {count > 0 && !open && (
+        <div className={styles.applied}>
+          {applied.map(({ key, items, label }) => (
+            <button key={key} aria-label={"Clear " + label} onClick={() => onChange({ [key]: "all" })}>
+              {items.find((item) => item.id === filters[key])?.name ?? filters[key]} ×
             </button>
-          </div>
+          ))}
+          {yearRange && <button onClick={() => onChange({ yearStart: bounds.min, yearEnd: bounds.max })}>{filters.yearStart}–{filters.yearEnd} ×</button>}
         </div>
-
-        <div className="grid gap-4 md:grid-cols-2">
-          <ModeToggle
-            label="Catalog layer"
-            onChange={(coverage) => onChange({ coverage: coverage as typeof filters.coverage })}
-            options={[
-              { label: "Full catalog", value: "all", hint: "Include every Rockstar release with modeled or confirmed commercial coverage." },
-              { label: "Analytics", value: "analytics", hint: "Keep the view anchored to the strongest coverage tiers." },
-              { label: "Catalog only", value: "catalog_only", hint: "Focus on release-history entries without the flagship spotlight bias." }
-            ]}
-            value={filters.coverage}
-          />
-          <ModeToggle
-            label="Metric mode"
-            onChange={(metricMode) => onChange({ metricMode })}
-            options={[
-              { label: "Units", value: "units", hint: "Track lifetime units sold." },
-              { label: "Revenue", value: "revenue", hint: "Use modeled ASP-based revenue." }
-            ]}
-            value={filters.metricMode}
-          />
-          <ModeToggle
-            label="Data mode"
-            onChange={(dataMode) => onChange({ dataMode })}
-            options={[
-              { label: "Blended", value: "blended", hint: "Official totals plus modeled granularity." },
-              { label: "Confirmed", value: "confirmed", hint: "Restrict to directly disclosed totals." },
-              { label: "Estimated", value: "estimated", hint: "Use the full modeled layer." }
-            ]}
-            value={filters.dataMode}
-          />
-          <div className="rounded-[1.3rem] border border-white/10 bg-white/5 p-4 md:col-span-2">
-            <p className="text-[11px] uppercase tracking-[0.28em] text-white/45">Current stance</p>
-            <p className="mt-3 text-sm leading-7 text-white/68">
-              Confirmed narrows the universe to official title milestones. Estimated shows the full modeled layer. Blended
-              keeps official totals where public, then fills the missing granularity with transparent estimates.
-            </p>
-          </div>
-        </div>
-      </div>
+      )}
     </section>
   );
 }

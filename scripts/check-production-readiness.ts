@@ -118,7 +118,8 @@ if (existsSync(absolutePath("docs/PRODUCTION_RUNBOOK.md"))) {
     "npm run app:verify",
     "npm run app:visual",
     "npm run docs:screenshots",
-    "2026-05-21"
+    officialDataFreshness.latestOfficialAsOfDate,
+    officialDataFreshness.reviewBy
   ];
 
   for (const term of requiredRunbookTerms) {
@@ -278,11 +279,11 @@ if (existsSync(absolutePath("data/raw/game-enrichment.json"))) {
 
 if (isOfficialBaselineStale()) {
   blocked(
-    `official baseline is past the ${officialDataFreshness.nextOfficialReportDate} ${officialDataFreshness.nextOfficialReportLabel} checkpoint`
+    `official baseline passed its internal review date of ${officialDataFreshness.reviewBy}`
   );
 } else {
   ok(
-    `official baseline is current until ${officialDataFreshness.nextOfficialReportDate} (${officialDataFreshness.nextOfficialReportLabel})`
+    `official baseline review scheduled for ${officialDataFreshness.reviewBy} (internal checkpoint)`
   );
 }
 

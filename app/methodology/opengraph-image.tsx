@@ -1,23 +1,23 @@
-import { getIngestionStatus } from "@/lib/data/repository";
+import { officialSalesEvents } from "@/data/normalized/seed";
+import { getLastVerifiedAt } from "@/lib/data/repository";
+import { formatLongDate } from "@/lib/formatters";
+import { localArt } from "@/lib/og/local-art";
 import { contentType, renderRockstarOgImage, size } from "@/lib/og/render-og-image";
 
-export const runtime = "edge";
-export const alt = "Rockstar Sales Universe methodology preview";
+export const alt = "Rockstar Sales Universe methodology and sources";
 export { contentType, size };
 
-export default function Image() {
-  const ingestion = getIngestionStatus();
-
+export default async function Image() {
   return renderRockstarOgImage({
     eyebrow: "Methodology",
-    title: "Official anchors, modeled gaps, visible confidence",
-    description: "A transparent read on what Rockstar and Take-Two disclose, what the app models, and where confidence changes.",
-    accent: "#f5c84b",
-    secondary: "#ff6f3d",
+    title: "Behind the numbers",
+    description: "See what Rockstar and Take-Two report, how analysts estimate sales and where the model fills gaps.",
+    secondary: "#a92312",
+    artwork: await localArt("red_dead_redemption_2"),
     metrics: [
-      { label: "Official as of", value: ingestion.latestOfficialAsOfDate },
-      { label: "Model", value: ingestion.modelVersion.replace("blend-model-", "v") },
-      { label: "Next report", value: ingestion.nextOfficialReportDate }
+      { label: "Publisher milestones", value: String(officialSalesEvents.length) },
+      { label: "Publisher source links", value: String(new Set(officialSalesEvents.map((item) => item.sourceUrl)).size) },
+      { label: "Data review", value: formatLongDate(getLastVerifiedAt()) }
     ]
   });
 }

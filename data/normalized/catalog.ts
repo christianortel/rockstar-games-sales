@@ -33,6 +33,7 @@ function catalogEntry(seed: Omit<CatalogSeed, "slug">): CatalogSeed {
 }
 
 export const featuredGameIds = [
+  "gta_vi",
   "gta_v",
   "san_andreas",
   "vice_city",
@@ -95,9 +96,10 @@ export const catalogSeeds: CatalogSeed[] = [
   catalogEntry({ id: "la_noire", title: "L.A. Noire", franchise: "L.A. Noire", year: 2011, kind: "game", rockstarRole: "published", platforms: ["ps3", "xbox360", "pc", "ps4", "switch", "vr"] }),
   catalogEntry({ id: "max_payne_3", title: "Max Payne 3", franchise: "Max Payne", year: 2012, kind: "game", rockstarRole: "developed", platforms: ["ps3", "xbox360", "pc"] }),
   catalogEntry({ id: "gta_v", title: "Grand Theft Auto V", franchise: "Grand Theft Auto", year: 2013, kind: "game", rockstarRole: "developed", status: "active", platforms: ["ps3", "xbox360", "ps4", "xboxone", "pc", "ps5", "seriesxs"] }),
-  catalogEntry({ id: "gta_online", title: "Grand Theft Auto Online", franchise: "Grand Theft Auto", year: 2013, kind: "online_service", rockstarRole: "developed", parentGameId: "gta_v", status: "active", platforms: ["ps3", "xbox360", "ps4", "xboxone", "pc", "ps5", "seriesxs"] }),
+  catalogEntry({ id: "gta_online", title: "Grand Theft Auto Online", franchise: "Grand Theft Auto", year: 2013, releaseDate: "2013-10-01", kind: "online_service", rockstarRole: "developed", parentGameId: "gta_v", status: "active", platforms: ["ps3", "xbox360", "ps4", "xboxone", "pc", "ps5", "seriesxs"] }),
   catalogEntry({ id: "bully_anniversary", title: "Bully: Anniversary Edition", franchise: "Bully", year: 2016, kind: "variant", rockstarRole: "developed", parentGameId: "bully", platforms: ["ios", "android"] }),
   catalogEntry({ id: "la_noire_vr_case_files", title: "L.A. Noire: The VR Case Files", franchise: "L.A. Noire", year: 2017, kind: "variant", rockstarRole: "published", parentGameId: "la_noire", platforms: ["vr"] }),
   catalogEntry({ id: "red_dead_redemption_2", title: "Red Dead Redemption 2", franchise: "Red Dead Redemption", year: 2018, kind: "game", rockstarRole: "developed", status: "active", platforms: ["ps4", "xboxone", "pc"] }),
-  catalogEntry({ id: "red_dead_online", title: "Red Dead Online", franchise: "Red Dead Redemption", year: 2019, kind: "online_service", rockstarRole: "developed", parentGameId: "red_dead_redemption_2", status: "active", platforms: ["ps4", "xboxone", "pc"] })
+  catalogEntry({ id: "red_dead_online", title: "Red Dead Online", franchise: "Red Dead Redemption", year: 2019, kind: "online_service", rockstarRole: "developed", parentGameId: "red_dead_redemption_2", status: "active", platforms: ["ps4", "xboxone", "pc"] }),
+  catalogEntry({ id: "gta_vi", title: "Grand Theft Auto VI", franchise: "Grand Theft Auto", year: 2026, releaseDate: "2026-11-19", kind: "game", rockstarRole: "developed", platforms: ["ps5", "seriesxs"] })
 ];

@@ -18,9 +18,10 @@ export function formatPercent(value: number, digits = 0) {
 
 export function formatLongDate(dateString: string, precision: "day" | "year" = "day") {
   if (precision === "year") {
-    return new Intl.DateTimeFormat("en-US", { year: "numeric" }).format(new Date(dateString));
+    return new Intl.DateTimeFormat("en-US", { year: "numeric", timeZone: "UTC" }).format(new Date(dateString));
   }
   return new Intl.DateTimeFormat("en-US", {
+    timeZone: "UTC",
     month: "short",
     day: "numeric",
     year: "numeric"

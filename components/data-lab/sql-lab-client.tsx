@@ -1,200 +1,226 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Database, Play, Table2 } from "lucide-react";
-import Script from "next/script";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  ChevronDown, ChevronRight, CodeXml, Database, Eye, LockKeyhole, Play, RotateCcw, Search, Square, Table2
+} from "lucide-react";
 
-import { SceneBackdrop } from "@/components/layout/scene-backdrop";
-import { SectionShell } from "@/components/ui/section-shell";
-import { getAssetForGame, getThemeForGame } from "@/lib/data/repository";
-import { sqlLabPresets, sqlLabTables } from "@/lib/data/sql-lab";
+import { sqlLabPresets, sqlLabSchema, sqlLabTables } from "@/lib/data/sql-lab";
+import { QueryResults, type QueryResult } from "./query-results";
+import styles from "./sql-lab.module.css";
 
-type QueryResultRow = Record<string, unknown>;
-type AlaSqlRuntime = {
-  (query: string): QueryResultRow[] | QueryResultRow;
-  tables: Record<string, { data: unknown[] }>;
-};
+const firstQuery = sqlLabPresets[0].query;
+const tokens = /(--[^\n]*|'(?:''|[^'])*'|\b(?:select|from|where|and|or|join|in|as|on|by|order|group|having|desc|asc|limit|distinct|sum|count|avg|min|max|round|null|is|like|case|when|then|else|end)\b)/gi;
 
-declare global {
-  interface Window {
-    alasql?: AlaSqlRuntime;
-  }
-}
-
-const theme = getThemeForGame("gta_iv");
-const asset = getAssetForGame("gta_iv");
-
-export function SqlLabClient() {
-  const [query, setQuery] = useState<string>(sqlLabPresets[0].query);
-  const [error, setError] = useState<string | null>(null);
-  const [rows, setRows] = useState<QueryResultRow[]>([]);
-  const [ready, setReady] = useState(false);
-
-  const tableSummary = useMemo(
-    () => Object.entries(sqlLabTables).map(([name, data]) => ({ name, count: data.length })),
-    []
-  );
-
-  const runQuery = () => {
-    const runtime = window.alasql;
-
-    if (!runtime) {
-      setError("SQL runtime is still loading.");
-      setRows([]);
-      return;
-    }
-
-    try {
-      Object.entries(sqlLabTables).forEach(([name, data]) => {
-        runtime(`DROP TABLE IF EXISTS ${name}`);
-        runtime(`CREATE TABLE ${name}`);
-        runtime.tables[name].data = [...data];
-      });
-
-      const result = runtime(query) as QueryResultRow[] | QueryResultRow;
-      const normalized = Array.isArray(result) ? result : [result];
-      setRows(normalized);
-      setError(null);
-    } catch (issue) {
-      setRows([]);
-      setError(issue instanceof Error ? issue.message : "Query failed.");
-    }
-  };
-
-  const columns = rows[0] ? Object.keys(rows[0]) : [];
+function Schema({ preview, insert }: { preview: (sql: string) => void; insert: (column: string) => void }) {
+  const [search, setSearch] = useState("");
+  const [expanded, setExpanded] = useState("");
+  const [open, setOpen] = useState(false);
+  const needle = search.trim().toLowerCase();
+  const tables = sqlLabSchema.filter(({name, fields}) => name.includes(needle) || fields.some(([key]) => key.includes(needle)));
 
   return (
-    <div className="space-y-8">
-      <Script onLoad={() => setReady(true)} src="/vendor/alasql.min.js" strategy="afterInteractive" />
-      <SceneBackdrop
-        backgroundPosition={asset?.backgroundPosition}
-        image={asset?.backgroundImage}
-        sceneKey="data-lab"
-        theme={theme}
-      />
-
-      <section className="rounded-[2.5rem] border border-white/10 bg-black/25 p-6 shadow-panel backdrop-blur-xl md:p-8">
-        <div className="grid gap-8 xl:grid-cols-[1.15fr,0.85fr]">
-          <div>
-            <p className="text-[11px] uppercase tracking-[0.32em]" style={{ color: theme.accent }}>
-              Data lab
-            </p>
-            <h1 className="mt-3 max-w-[12ch] font-display text-5xl uppercase tracking-[0.05em] text-white md:text-7xl">
-              Query the raw model
-            </h1>
-            <p className="mt-5 max-w-3xl text-lg leading-8 text-white/70">
-              This lab exposes the local seed, release metadata, official sales events, and derived sales facts through a
-              read-only SQL surface. Use it to inspect the raw rows behind the visual product.
-            </p>
-          </div>
-          <div className="rounded-[2rem] border border-white/10 bg-white/6 p-6">
-            <p className="text-[11px] uppercase tracking-[0.28em] text-white/45">Loaded tables</p>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              {tableSummary.map((table) => (
-                <div key={table.name} className="rounded-[1.2rem] border border-white/8 bg-black/20 p-4">
-                  <p className="text-[11px] uppercase tracking-[0.22em] text-white/45">{table.name}</p>
-                  <p className="mt-2 font-display text-2xl uppercase tracking-[0.04em] text-white">{table.count}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <SectionShell
-        accent={theme.accent}
-        description="Start with a preset or write your own SELECT query. The lab is read-only and rehydrates from the current local dataset each run."
-        eyebrow="Workbench"
-        title="SQL query surface"
-      >
-        <div className="grid gap-5 xl:grid-cols-[0.7fr,1.3fr]">
-          <div className="space-y-3">
-            {sqlLabPresets.map((preset) => (
-              <button
-                key={preset.label}
-                className="w-full rounded-[1.4rem] border border-white/10 bg-white/5 p-4 text-left transition hover:border-white/18 hover:bg-white/8"
-                onClick={() => setQuery(preset.query)}
-                type="button"
-              >
-                <p className="text-[11px] uppercase tracking-[0.24em]" style={{ color: theme.accent }}>
-                  {preset.label}
-                </p>
-                <p className="mt-2 text-sm leading-7 text-white/66">{preset.description}</p>
-              </button>
-            ))}
-          </div>
-
-          <div className="space-y-4">
-            <div className="rounded-[1.7rem] border border-white/10 bg-white/5 p-5">
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <Database className="h-5 w-5 text-white/45" />
-                  <p className="text-[11px] uppercase tracking-[0.28em] text-white/45">Editor</p>
-                </div>
-                <button
-                  className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/8 px-4 py-2 text-xs uppercase tracking-[0.22em] text-white/80 transition hover:border-white/20 hover:bg-white/12"
-                  disabled={!ready}
-                  onClick={runQuery}
-                  type="button"
-                >
-                  <Play className="h-4 w-4" />
-                  Run query
+    <aside className={styles.schema} data-open={open} aria-label="Database schema">
+      <div className={styles.bar}>
+        <h2><Database size={17} /> Tables <span>{sqlLabSchema.length}</span></h2>
+        <button type="button" onClick={() => setOpen(!open)} className={styles.toggle} aria-expanded={open}>
+          {open ? "Close" : "Browse"} <ChevronDown size={15} />
+        </button>
+      </div>
+      <div className={styles.tables}>
+        <label className={styles.search}>
+          <Search size={15} />
+          <input aria-label="Search tables and columns" value={search} type="search"
+            placeholder="Find a table or column" onChange={e => setSearch(e.target.value)} />
+        </label>
+        <div className={styles.list}>
+          {!tables.length && <p>No matching tables or columns.</p>}
+          {tables.map(({name, count, fields, description}) => {
+            const shown = expanded === name;
+            return (
+              <div key={name}>
+                <button type="button" className={styles.tableName} aria-expanded={shown}
+                  onClick={() => setExpanded(shown ? "" : name)}>
+                  {shown ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                  <span>{name}</span><small>{count.toLocaleString("en-US")}</small>
                 </button>
+                {shown && (
+                  <div className={styles.fields}>
+                    <p>{description}</p>
+                    <button type="button" className={styles.preview} onClick={() => {
+                      setOpen(false);
+                      preview(`SELECT * FROM [${name}]\nLIMIT 25`);
+                    }}>
+                      <Eye size={14} /> Preview rows
+                    </button>
+                    {fields.map(([key, type]) => (
+                      <button type="button" title={`Insert ${key} into query`} key={key} onClick={() => {
+                        setOpen(false);
+                        insert(key);
+                      }}>
+                        <span>{key}</span><small>{type}</small>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
-              <textarea
-                className="mt-4 min-h-[220px] w-full rounded-[1.3rem] border border-white/10 bg-[#07090d] p-4 font-mono text-sm leading-7 text-white outline-none"
-                onChange={(event) => setQuery(event.target.value)}
-                spellCheck={false}
-                value={query}
-              />
-              {error ? <p className="mt-3 text-sm text-[#ff8a80]">{error}</p> : null}
-              {!ready ? <p className="mt-3 text-sm text-white/50">Loading SQL runtime...</p> : null}
-            </div>
-
-            <div className="rounded-[1.7rem] border border-white/10 bg-white/5 p-5">
-              <div className="flex items-center gap-3">
-                <Table2 className="h-5 w-5 text-white/45" />
-                <div>
-                  <p className="text-[11px] uppercase tracking-[0.28em] text-white/45">Result set</p>
-                  <h3 className="mt-2 font-display text-2xl uppercase tracking-[0.05em] text-white">
-                    {rows.length ? `${rows.length} row${rows.length === 1 ? "" : "s"}` : "No rows yet"}
-                  </h3>
-                </div>
-              </div>
-              {rows.length ? (
-                <div className="mt-5 overflow-x-auto">
-                  <table className="min-w-full divide-y divide-white/10">
-                    <thead>
-                      <tr>
-                        {columns.map((column) => (
-                          <th key={column} className="px-3 py-3 text-left text-[11px] uppercase tracking-[0.22em] text-white/45">
-                            {column}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-white/8">
-                      {rows.slice(0, 100).map((row, index) => (
-                        <tr key={index}>
-                          {columns.map((column) => (
-                            <td key={column} className="px-3 py-3 text-sm text-white/72">
-                              {String(row[column] ?? "")}
-                            </td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <p className="mt-5 text-sm leading-7 text-white/64">
-                  Run a query to inspect the raw data. Results are capped to the first 100 rows in the grid.
-                </p>
-              )}
-            </div>
-          </div>
+            );
+          })}
         </div>
-      </SectionShell>
+      </div>
+    </aside>
+  );
+}
+
+export function SqlLabClient() {
+  const [query, setQuery] = useState<string>(firstQuery);
+  const [result, setResult] = useState<QueryResult | null>(null);
+  const [lastRun, setLastRun] = useState<string>(firstQuery);
+  const cancel = useRef<(() => void) | null>(null);
+  const editor = useRef<HTMLTextAreaElement>(null);
+  const highlights = useRef<HTMLPreElement>(null);
+  const gutter = useRef<HTMLDivElement>(null);
+  const preset = sqlLabPresets.find(item => item.query === query);
+
+  const run = useCallback((sql: string) => {
+    cancel.current?.();
+    setLastRun(sql);
+    setResult(null);
+    try {
+      const worker = new Worker(new URL("./query.worker.ts", import.meta.url));
+      const timer = window.setTimeout(() => finish({ error: "Query timed out. Filter the rows or try a smaller join." }), 12000);
+      const stop = () => {
+        window.clearTimeout(timer);
+        worker.terminate();
+        cancel.current = null;
+      };
+      const finish = (response: QueryResult) => {
+        if (cancel.current !== stop) return;
+        stop();
+        setResult(response);
+      };
+      cancel.current = stop;
+      worker.onmessage = (event: MessageEvent<QueryResult>) => finish(event.data);
+      worker.onerror = () => finish({ error: "Couldn’t load the local SQL engine. Try running the query again." });
+      worker.postMessage({ query: sql, tables: sqlLabTables });
+    } catch {
+      cancel.current?.();
+      setResult({ error: "The browser couldn’t start the query worker. Check your settings and try again." });
+    }
+  }, []);
+
+  useEffect(() => {
+    run(firstQuery);
+    return () => cancel.current?.();
+  }, [run]);
+
+  function loadQuery(sql: string) {
+    setQuery(sql);
+    run(sql);
+    editor.current?.scrollTo(0, 0);
+  }
+
+  function insert(key: string) {
+    const input = editor.current;
+    if (!input) return;
+    const {selectionStart: start, selectionEnd: end} = input;
+    const column = `[${key}]`;
+    setQuery(query.slice(0, start) + column + query.slice(end));
+    requestAnimationFrame(() => {
+      input.focus();
+      input.setSelectionRange(start + column.length, start + column.length);
+    });
+  }
+
+  return (
+    <div className={styles.lab}>
+      <header className={styles.intro}>
+        <div>
+          <h1>Data lab</h1>
+          <p>Pick a query to see the numbers, then edit the SQL to dig deeper.</p>
+        </div>
+        <span><LockKeyhole size={14} /> Read-only · Runs in your browser</span>
+      </header>
+      <div className={styles.presets} role="group" aria-label="Example queries">
+        {sqlLabPresets.map(item => (
+          <button type="button" key={item.label} aria-pressed={item === preset}
+            onClick={() => loadQuery(item.query)}>{item.label}</button>
+        ))}
+      </div>
+      <div className={styles.workspace}>
+        <Schema preview={loadQuery} insert={insert} />
+        <div className={styles.work}>
+          <section className={styles.panel} aria-label="Editor">
+            <div className={styles.bar}>
+              <h2><CodeXml size={19} />SQL editor</h2>
+              <div className={styles.actions}>
+                <button type="button" aria-label="Reset query" title="Reset query" onClick={() => loadQuery(firstQuery)}>
+                  <RotateCcw size={15} /><span>Reset</span>
+                </button>
+                {result === null ? (
+                  <button type="button" className={styles.run} onClick={() => {
+                    cancel.current?.();
+                    setResult({error:"Query stopped."});
+                  }}>
+                    <Square size={12} fill="currentColor" /> Stop
+                  </button>
+                ) : (
+                  <button type="button" className={styles.run} disabled={!query.trim()} onClick={() => run(query)}>
+                    <Play size={13} fill="currentColor" /> Run query
+                  </button>
+                )}
+              </div>
+            </div>
+            <div className={styles.editor}>
+              <div className={styles.gutter} ref={gutter} aria-hidden="true">
+                {query.split("\n").map((_, index) => index + 1).join("\n")}
+              </div>
+              <pre aria-hidden="true" ref={highlights}>
+                {query.split(tokens).map((part, index) => index % 2 === 0 ? part :
+                  <span key={index} className={part.startsWith("'") ? styles.string : part.startsWith("--") ? styles.comment : styles.keyword}>
+                    {part}
+                  </span>)}
+                {"\n"}
+              </pre>
+              <textarea
+                ref={editor}
+                aria-label="SQL query"
+                aria-keyshortcuts="Control+Enter Meta+Enter"
+                value={query}
+                spellCheck={false}
+                autoCapitalize="off"
+                autoCorrect="off"
+                wrap="off"
+                onChange={e => setQuery(e.target.value)}
+                onScroll={e => {
+                  const {scrollLeft, scrollTop} = e.currentTarget;
+                  highlights.current?.scrollTo(scrollLeft, scrollTop);
+                  gutter.current?.scrollTo(0, scrollTop);
+                }}
+                onKeyDown={e => {
+                  if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && query.trim()) {
+                    e.preventDefault();
+                    run(query);
+                  }
+                }}
+              />
+            </div>
+            <div className={styles.hint}>
+              <span>{preset?.description ?? "Run one SELECT statement. Use brackets around column names such as [date]."}</span>
+              <kbd>Ctrl / ⌘ + Enter</kbd>
+            </div>
+          </section>
+          <section className={styles.panel} aria-label="Query results" aria-busy={!result}>
+            {result && "rows" in result ? <QueryResults rows={result.rows} stale={lastRun !== query} /> : (
+              <>
+                <div className={styles.bar}><h2><Table2 size={17} />Results</h2></div>
+                {result ? <pre role="alert" className={styles.error}>{result.error}</pre> :
+                  <p role="status" className={styles.empty}>Running query…</p>}
+              </>
+            )}
+          </section>
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,0 +1,100 @@
+.home-page > section + section { margin-top: clamp(40px, 4.5vw, 76px); }
+.home-page > section.top-shelf { margin-top: 25px; }
+.spotlight { position: relative; isolation: isolate; display: flex; align-items: center; min-height: clamp(500px, 39vw, 648px); }
+.scene { position: absolute; z-index: -1; inset: 0 auto 0 50%; width: 100vw; transform: translateX(-50%); background: #0e0d13; overflow: hidden; animation: show-scene .45s ease-out; }
+.scene img { object-fit: cover; object-position: center 14%; width: 67% !important; left: auto !important; }
+.spotlight[data-game=gta_vi] .scene img { object-position: center top; }
+.spotlight[data-game=red_dead_redemption_2] .scene img { object-position: center 18%; }
+.spotlight[data-game=gta_v] .scene img, .spotlight[data-game=gta_iv] .scene img { object-position: center 45%; }
+.scene::after { position: absolute; content: ""; inset: 0; background: linear-gradient(0deg,var(--ink) 0%,#0c0c0e85 10%, transparent 35%), linear-gradient(90deg,#0d0c10 0%,#100f15 33%,#100f15ce 40%,#100f1590 47%,#100f150e 60%,transparent 74%); }
+.spotlight[data-game=gta_vi] .scene::after { background: linear-gradient(0deg,var(--ink) 0%,#0c0c0e90 9%,transparent 31%),linear-gradient(90deg,#0c0b10 0%, #17111e 33.1%,#241625c9 40%,#361c3355 50%,transparent 63%); }
+.scene-copy { margin: 48px 0 60px; }
+.spot-label, .spot-label span, .spot-meta, .spot-stats, .scene-picker, .scene-place, .scene-segments { display: flex; align-items: center; }
+.spot-label { gap: 14px; font-size: 12px; }
+.spot-label span { gap: 2px; }
+.scene-copy h1 { margin: 20px 0 19px; font: 400 clamp(74px,6.6vw,110px)/1.025 var(--font-display); letter-spacing: -.018em; color: #fff; text-transform: uppercase; animation: in-copy .35s ease-out; }
+.scene-copy h1 em { font-style: normal; color: var(--gold); }
+.spotlight[data-game=gta_vi] h1 em { background: linear-gradient(172deg,#ffe29d 6%,#ff9c99 44%,#ff6aac 71%,#c984f4 97%); color: transparent; background-clip: text; }
+.spotlight[data-game=red_dead_redemption_2] h1 em { color: #fc4e42; }
+.spotlight[data-game=gta_v] h1 em { color: #86d99d; }
+.spot-meta { color: #d2cfd6; gap: 13px; font-weight: 480; font-size: 14px; white-space: pre; }
+.spot-meta i { width: 4px; height: 4px; background: #aaa6b1; border-radius: 50%; }
+.spot-stats { margin: 30px 0; }
+.spot-stats a { display: grid; gap: 6px; padding: 0 clamp(19px, 2vw, 36px); }
+.spot-stats a:hover strong { color: var(--gold); }
+.spot-stats a:first-child { padding-left: 0; }
+.spot-stats a:last-child { padding-right: 0; }
+.spot-stats a + a { border-left: 1px solid #ffffff35; }
+.spot-stats strong { font: 400 clamp(26px,2.35vw,38px)/1.15 var(--font-display); letter-spacing: .01em; }
+.spot-stats span { font-size: 13px; color: #cbc9d0; font-weight: 450; }
+.scene-bottom { position: absolute; bottom: 36px; right: 0; display: flex; align-items: center; gap: 36px; }
+.scene-place { font-size: 13px; font-weight: 500; text-shadow: 0 1px 4px #000; gap: 7px; }
+.scene-picker { gap: 14px; }
+.circle-arrow { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid #ffffff47; border-radius: 50%; transition: background .18s; background: #10101380; }
+.circle-arrow:hover:not(:disabled) { background: #fff; color: #121212; }
+.circle-arrow:disabled { opacity: .38; }
+.scene-count { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.scene-count.last { color: #ccc; }
+.scene-segments { gap: 4px; }
+.scene-segments button { position: relative; width: 23px; height: 34px; }
+.scene-segments button::before { position: absolute; content: ""; top: 50%; height: 3px; border-radius: 3px; left: 0; right: 0; background: #ffffff67; }
+.scene-segments button:hover::before { background: #fff; }
+.scene-segments button[aria-pressed=true]::before { background: var(--gold); }
+.home-page .rs-title { font-size: clamp(29px, 2.6vw, 40px); }
+.top-shelf .rs-actions { gap: 9px; }
+.top-shelf .rs-link { margin-right: 16px; }
+.cover-reel { --gap: clamp(14px,1.4vw,24px); --columns: 6; display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% + var(--gap)) / var(--columns) - var(--gap)); gap: var(--gap); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; padding: 5px 0; margin-top: -5px; }
+.cover-reel .game-poster { scroll-snap-align: start; }
+.cover-reel a:focus-visible { outline-offset: -2px; }
+.rank-note { color: #9a9aa2; font-size: 13px; margin-top: 15px; }
+.rank-note a { color: #d4d4da; text-decoration: underline; text-underline-offset: 3px; margin-left: 5px; }
+@keyframes in-copy { from { opacity: .5; transform: translateY(6px); } }
+@keyframes show-scene { from { opacity: .58; } }
+@media (min-width: 1850px) {
+  .scene img { width: calc(50% + 330px) !important; }
+  .scene { max-width: 2200px; mask-image: linear-gradient(to right,transparent,#000 10%,#000 90%,transparent); }
+}
+@media (max-width: 1150px) {
+  .cover-reel { --columns: 5; }
+  .scene-place { display: none; }
+  .scene-bottom { bottom: 60px; }
+  .spot-stats a { padding-inline: 18px; }
+}
+@media (max-width: 950px) {
+  .cover-reel { --columns: 4; }
+  .scene-copy h1 { font-size: 65px; }
+  .spotlight[data-game=red_dead_redemption_2] h1 { font-size: 56px; }
+  .spotlight { min-height: 450px; }
+  .scene img { width: 70% !important; object-position: 39% top !important; }
+  .scene::after, .spotlight[data-game=gta_vi] .scene::after { background: linear-gradient(0deg,var(--ink), transparent 48%),linear-gradient(90deg,#0f0e12 30%, #130d18bf 42%, transparent 65%); }
+}
+@media (max-width: 740px) {
+  .cover-reel { --columns: 3; }
+  .spotlight { display: block; padding-top: clamp(195px,47vw,295px); }
+  .scene-copy { margin: 0; }
+  .scene img { width: 100% !important; height: clamp(356px,82vw,510px) !important; object-position: 48% 4% !important; }
+  .scene::after, .spotlight[data-game=gta_vi] .scene::after { background: linear-gradient(0deg,var(--ink) 1%,#0c0c0ec9 27%,transparent 64%),linear-gradient(50deg,#0c0c0ec7 10%,transparent 59%); top: -1px; height: clamp(358px,82.4vw,512px); }
+  .scene { background: var(--ink); }
+  .scene-copy h1, .spotlight[data-game=red_dead_redemption_2] h1 { font-size: clamp(45px,11vw,65px); margin: 12px 0 13px; }
+  .spot-label { font-size: 10px; gap: 9px; color: #ffd05c; text-shadow: 0 1px 5px black; }
+  .spot-label span { gap: 1px; }
+  .spot-label svg { width: 13px; }
+  .spot-meta { font-size: 12px; gap: 9px; }
+  .spot-stats { margin: 22px 0; }
+  .spot-stats a { padding-inline: clamp(9px, 3vw, 20px); gap: 4px; }
+  .spot-stats strong { font-size: clamp(20px,5.7vw,30px); }
+  .spot-stats span { font-size: clamp(10px,2.7vw,13px); }
+  .scene-copy .rs-actions { display: grid; grid-template-columns: 1.17fr 1fr; }
+  .scene-copy .rs-btn { height: 45px; font-size: 14px; padding: 0 9px; }
+  .scene-bottom { position: static; margin-top: 14px; justify-content: center; }
+  .scene-picker { gap: 12px; }
+  .scene-picker button { width: 30px; height: 34px; }
+  .scene-picker .circle-arrow { border: 0; background: none; }
+  .home-page > section.top-shelf { margin-top: 21px; }
+  .top-shelf .rs-split { margin-bottom: 16px; }
+  .top-shelf .circle-arrow { display: none; }
+  .top-shelf .rs-link { margin-right: 0; }
+}
+@media (max-width: 550px) {
+  .cover-reel { --columns: 2.25; margin-right: calc(-1 * var(--gutter)); padding-right: var(--gutter); }
+}

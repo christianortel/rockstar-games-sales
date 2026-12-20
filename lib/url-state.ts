@@ -150,7 +150,7 @@ export function updateDashboardSearchParams(
   return next;
 }
 
-export const defaultCompareIds = ["gta_v", "red_dead_redemption_2", "san_andreas"];
+export const defaultCompareIds = ["gta_vi", "gta_v"];
 export interface CompareFilterState {
   search: string;
   franchise: string;
@@ -182,7 +182,10 @@ export function parseCompareGameIds(searchParams: SearchParamReader, availableId
 
   if (requested.length >= 2) return requested.slice(0, 4);
 
-  return defaultCompareIds.filter((id) => availableIds.includes(id));
+  // Keep a valid title when the other side of a shared matchup is missing.
+  return Array.from(new Set([...requested, ...defaultCompareIds, ...availableIds]))
+    .filter((id) => availableIds.includes(id))
+    .slice(0, 2);
 }
 
 export function updateCompareGameIds(current: URLSearchParams, gameIds: string[]) {

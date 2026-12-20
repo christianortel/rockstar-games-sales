@@ -1,10 +1,15 @@
 # Production Audit Queue
 
-Last updated: 2026-04-29
+Last sales review on 2026-12-19
 
 This file is the persistent tracker for getting Rockstar Sales Universe to a production-grade, interview-ready full-stack demo. Keep it updated after every audit pass.
 
 ## Verified Done
+
+- The December review covers 121 publisher milestones across 2004–2026, including 23 quarterly investor presentations. The GTA VI release includes dated analyst estimates separately from Rockstar's pre-release units and day-one retail sales.
+- Model `blend-model-v1.3.0` reconciles platform allocations with title totals and starts each platform's sales at its tracked release year. All platform, year and region splits are modeled.
+
+### April 2026 audit history
 
 - Added Drizzle/Postgres/Supabase-ready schema and migration SQL.
 - Added local seed fallback so the app runs without `DATABASE_URL`.
@@ -169,7 +174,7 @@ This file is the persistent tracker for getting Rockstar Sales Universe to a pro
 
 ## Risks / Open Items
 
-- Official data must be refreshed after Take-Two reports Q4/FY2026 results on 2026-05-21.
+- Check for new official disclosures by the internal review date in `lib/data/freshness.ts`. The next earnings call date remains unannounced.
 - Supabase is wired but not connected until `DATABASE_URL` is configured.
 - MobyGames blocks direct unauthenticated snapshot fetches with HTTP 403; this is now tracked as a documented metadata-only exception, not an official sales source.
 - Wikipedia and MobyGames are metadata enrichment sources only, not official sales sources.

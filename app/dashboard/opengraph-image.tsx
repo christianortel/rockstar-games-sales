@@ -1,24 +1,22 @@
-import { getDashboardSummary } from "@/lib/data/repository";
-import { formatMillions } from "@/lib/formatters";
+import { getDashboardRows } from "@/lib/data/repository";
+import { localArt } from "@/lib/og/local-art";
 import { contentType, renderRockstarOgImage, size } from "@/lib/og/render-og-image";
 
-export const runtime = "edge";
-export const alt = "Rockstar Sales Universe dashboard preview";
+export const alt = "Rockstar Sales Universe sales dashboard";
 export { contentType, size };
 
-export default function Image() {
-  const summary = getDashboardSummary();
-
+export default async function Image() {
+  const rows = getDashboardRows().filter((row) => row.game.kind !== "online_service");
   return renderRockstarOgImage({
-    eyebrow: "Analytics cockpit",
-    title: "Source-first Rockstar sales dashboard",
-    description: "Filter the catalog by franchise, platform, era, and confidence while keeping modeled and official values separate.",
-    accent: "#f5c84b",
-    secondary: "#4bb7ff",
+    eyebrow: "Rankings",
+    title: "Sales dashboard",
+    description: "Rank games by copies sold or estimated gross sales. Break down a series by region, platform and release year.",
+    secondary: "#328466",
+    artwork: await localArt("gta_v"),
     metrics: [
-      { label: "Tracked units", value: formatMillions(summary.totalUnits.value) },
-      { label: "Official as of", value: summary.latestOfficialAsOfDate },
-      { label: "Confidence", value: `${Math.round(summary.averageConfidence.value * 100)}%` }
+      { label: "Titles", value: String(rows.length), note: "Excludes online services" },
+      { label: "Franchises", value: String(new Set(rows.map((row) => row.game.franchise)).size) },
+      { label: "Platforms", value: String(new Set(rows.flatMap((row) => row.platforms.map((device) => device.id))).size) }
     ]
   });
 }

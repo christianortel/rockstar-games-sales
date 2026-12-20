@@ -1,20 +1,23 @@
+import { launchRecords } from "@/data/normalized/launch-records";
+import { viSalesEstimates } from "@/data/normalized/rockstar-watch";
+import { officialSalesEvents } from "@/data/normalized/seed";
+import { localArt } from "@/lib/og/local-art";
 import { contentType, renderRockstarOgImage, size } from "@/lib/og/render-og-image";
 
-export const runtime = "edge";
-export const alt = "Rockstar Sales Universe data lab preview";
+export const alt = "Rockstar Sales Universe SQL data lab";
 export { contentType, size };
 
-export default function Image() {
+export default async function Image() {
   return renderRockstarOgImage({
-    eyebrow: "SQL data lab",
-    title: "Inspect the Rockstar dataset directly",
-    description: "Query the local tables behind the catalog, dashboard, releases, sources, and modeled sales facts.",
-    accent: "#4bb7ff",
-    secondary: "#f5c84b",
+    eyebrow: "Browser SQL",
+    title: "Data Lab",
+    description: "Run a sample query or write your own. Explore the underlying sales data and export your results as CSV.",
+    secondary: "#3a689f",
+    artwork: await localArt("la_noire"),
     metrics: [
-      { label: "Mode", value: "Browser SQL" },
-      { label: "Tables", value: "Raw + derived" },
-      { label: "Trust", value: "Inspectable" }
+      { label: "Launch records", value: String(launchRecords.length) },
+      { label: "Publisher milestones", value: String(officialSalesEvents.length) },
+      { label: "GTA VI estimates", value: String(viSalesEstimates.length), note: "Alinea Analytics" }
     ]
   });
 }

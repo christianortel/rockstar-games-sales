@@ -1,0 +1,105 @@
+import { readFile } from "node:fs/promises";
+import { expect, test } from "@playwright/test";
+import { rockstarWatch, viSalesEstimates } from "../../data/normalized/rockstar-watch";
+
+test("updates combine category and source type, and recover from an empty filter", async ({ page }) => {
+  await page.goto("/online");
+  const feed = page.locator("#updates");
+  const articles = feed.getByRole("article");
+  const type = feed.getByRole("combobox", { name: "Update type" });
+  await expect(articles).toHaveCount(6);
+  await feed.getByRole("button", { name:/Show all .* updates/ }).click();
+  await expect(articles).toHaveCount(rockstarWatch.length);
+  await feed.getByRole("button", { name: "GTA VI", exact: true }).click();
+  await type.selectOption("Estimate");
+  await expect(articles).toHaveCount(viSalesEstimates.length);
+  await expect(feed.locator("#vi-month")).toContainText("61.8M");
+  await expect(feed.locator("#vi-month a")).toHaveAttribute("href", viSalesEstimates.at(-1)!.url);
+  await expect(feed.locator("#vi-day-one")).toHaveCount(0);
+
+  await feed.getByRole("button", { name: "GTA+", exact: true }).click();
+  await expect(feed.getByText("No updates match these filters.")).toBeVisible();
+  await feed.getByRole("button", { name: "Clear filters" }).click();
+  await expect(type).toHaveValue("");
+  await expect(feed.getByRole("button", { name: "All updates" })).toHaveAttribute("aria-pressed", "true");
+  await feed.getByRole("button", { name:/Show all .* updates/ }).click();
+  await expect(articles).toHaveCount(rockstarWatch.length);
+});
+
+test("the online scenario recalculates all outputs and resets its assumptions", async ({ page }) => {
+  await page.goto("/online");
+  await page.getByRole("link", { name: "Try a scenario" }).click();
+  const scenario = page.locator("#scenario");
+  await expect(scenario.getByText("Hypothetical scenario")).toBeVisible();
+  const active = scenario.getByRole("slider", { name: "Share playing online in a month" });
+  const payers = scenario.getByRole("slider", { name: "Share of players who spend" });
+  const spend = scenario.getByRole("slider", { name: "Spend per paying player" });
+  const totals = scenario.locator('[aria-live="polite"] strong');
+  await expect(totals.first()).toHaveText("15.45M");
+  const initial = await totals.allTextContents();
+  await active.press("End");
+  await payers.press("End");
+  await spend.press("Home");
+  await expect(totals).toHaveText(["61.8M", "61.8M", "$0"]);
+  await spend.press("ArrowRight");
+  await expect(totals.last()).toHaveText("$61.8M");
+  await active.press("Home");
+  await expect(totals).toHaveText(["0", "0", "$0"]);
+  await scenario.getByRole("button", { name: "Reset assumptions" }).click();
+  await expect(active).toHaveValue("25");
+  await expect(payers).toHaveValue("10");
+  await expect(spend).toHaveValue("15");
+  await expect(totals).toHaveText(initial);
+});
+
+test("SQL presets run against the published data and CSV includes every page", async ({ page }) => {
+  await page.goto("/data-lab");
+  const examples = page.getByRole("group", { name: "Example queries" });
+  const results = page.getByRole("region", { name: "Query results" });
+  const rows = results.locator("tbody tr");
+  await expect(rows.first()).toContainText("Grand Theft Auto VI");
+  await expect(rows.first()).toContainText("3,790");
+  await examples.getByRole("button", { name: "GTA VI estimates" }).click();
+  await expect(rows).toHaveCount(viSalesEstimates.length);
+  await expect(rows.last()).toContainText("61,800,000");
+  await examples.getByRole("button", { name: "GTA Online" }).click();
+  await expect(results.getByRole("columnheader", { name: "category" })).toBeVisible();
+  await expect(rows.filter({ hasText: "GTA+" }).first()).toBeVisible();
+  await examples.getByRole("button", { name: "Sales milestones" }).click();
+  await expect(rows).toHaveCount(25);
+  const count = Number.parseInt(await results.getByRole("status").innerText(), 10);
+  expect(count).toBeGreaterThan(25);
+  await results.getByRole("button", { name: "Next page" }).click();
+  await expect(results.getByRole("button", { name: "Previous page" })).toBeEnabled();
+  const downloadEvent = page.waitForEvent("download");
+  await results.getByRole("button", { name: "Download CSV" }).click();
+  const download = await downloadEvent;
+  expect(download.suggestedFilename()).toBe("rockstar-query-results.csv");
+  const csv = (await readFile(await download.path(), "utf8")).trim().split(/\r?\n/);
+  expect(csv[0]).toBe("title,as_of_date,qualifier,copies_m,source_url");
+  expect(csv).toHaveLength(count + 1);
+  expect(csv.join("\n")).toContain("Grand Theft Auto V,2026-11-09,nearly,235,https://");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(4);
+});
+
+test("table previews, read-only enforcement and keyboard queries work together", async ({ page }) => {
+  await page.goto("/data-lab");
+  const editor = page.getByRole("textbox", { name: "SQL query" });
+  const results = page.getByRole("region", { name: "Query results" });
+  const schema = page.getByRole("complementary", { name: "Database schema" });
+  await expect(results.getByRole("table")).toBeVisible();
+  const browse = schema.getByRole("button", { name: "Browse" });
+  if (await browse.isVisible()) await browse.click();
+  await schema.getByRole("searchbox").fill("above_gross");
+  await schema.getByRole("button", { name: /vi_sales_estimates/ }).click();
+  await schema.getByRole("button", { name: "Preview rows" }).click();
+  await expect(results.getByRole("columnheader", { name: "above_gross" })).toBeVisible();
+  await editor.fill("DELETE FROM vi_sales_estimates");
+  await page.getByRole("button", { name: "Run query" }).click();
+  await expect(results.getByRole("alert")).toContainText("read-only");
+  await editor.fill("SELECT COUNT(*) AS checkpoints FROM vi_sales_estimates");
+  await editor.press("Control+Enter");
+  await expect(results.getByRole("cell")).toHaveText(String(viSalesEstimates.length));
+  await page.getByRole("button", { name: "Reset query" }).click();
+  await expect(results.getByRole("columnheader", { name: "usd_m" })).toBeVisible();
+});

@@ -713,6 +713,17 @@
     "sourceUrl": "https://en.wikipedia.org/wiki/Red_Dead_Redemption_2",
     "accessedAt": "2026-03-18"
   },
+  "gta_vi": {
+    "gameId": "gta_vi",
+    "summary": "A score gone wrong sends Jason and Lucia across Leonida, from the streets of Vice City to the swamps beyond.",
+    "releaseContext": "Grand Theft Auto VI launched worldwide on PlayStation 5 and Xbox Series X|S on November 19, 2026.",
+    "roleContext": "Rockstar Games developed and published the first new mainline Grand Theft Auto in thirteen years.",
+    "precisionNote": "Rockstar confirmed the console launch date in its November 19 announcement.",
+    "coverImageUrl": "/images/covers/gta-vi.webp",
+    "sourceName": "Rockstar Games",
+    "sourceUrl": "https://www.take2games.com/ir/news/grand-theft-auto-vi-now-available",
+    "accessedAt": "2026-12-19"
+  },
   "red_dead_online": {
     "gameId": "red_dead_online",
     "wikipediaTitle": "Red Dead Online",

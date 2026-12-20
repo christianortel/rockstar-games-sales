@@ -1,104 +1,80 @@
-import type { Metadata } from "next";
-import { LockKeyhole, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { catalogSeeds } from "@/data/normalized/catalog";
+import { officialDataFreshness } from "@/lib/data/freshness";
+import { getAllSources, getFieldAudits, getIngestionStatus } from "@/lib/data/repository";
+import { formatLongDate } from "@/lib/formatters";
 
-import { SceneBackdrop } from "@/components/layout/scene-backdrop";
-import { SectionShell } from "@/components/ui/section-shell";
-import { getAllSources, getAssetForGame, getFieldAudits, getIngestionStatus, getThemeForGame } from "@/lib/data/repository";
-
-export const metadata: Metadata = {
-  title: "Source Review",
-  description: "Read-only source and model review surface for Rockstar Sales Universe."
+export const metadata = {
+  title: "Source review",
+  description: "Check source dates, disclosure coverage and the evidence behind each game record."
 };
 
 export default function SourceReviewPage() {
-  const authorized = process.env.ADMIN_REVIEW_PASSWORD ? process.env.ADMIN_REVIEW_ENABLED === "true" : true;
-  const theme = getThemeForGame("la_noire");
-  const asset = getAssetForGame("la_noire");
   const ingestion = getIngestionStatus();
   const sources = getAllSources();
   const audits = getFieldAudits();
-  const snapshotBySourceId = new Map(ingestion.sourceSnapshots.map((snapshot) => [snapshot.sourceId, snapshot]));
-
-  return (
-    <div className="space-y-8">
-      <SceneBackdrop backgroundPosition={asset?.backgroundPosition} image={asset?.backgroundImage} sceneKey="source-review" theme={theme} />
-
-      <section className="rounded-[1rem] border border-white/10 bg-black/25 p-6 shadow-panel backdrop-blur-xl md:p-8">
-        <div className="flex flex-wrap items-start justify-between gap-5">
-          <div>
-            <p className="text-[11px] uppercase tracking-[0.32em] text-white/45">Read-only admin</p>
-            <h1 className="mt-3 font-display text-5xl uppercase tracking-[0.05em] text-white md:text-6xl">Source review</h1>
-            <p className="mt-5 max-w-3xl text-base leading-8 text-white/68">
-              This route makes source freshness, review status, and field provenance visible for interview and audit scenarios.
-            </p>
-          </div>
-          <div className="rounded-[0.75rem] border border-white/10 bg-white/5 p-4">
-            <div className="flex items-center gap-3">
-              {authorized ? <ShieldCheck className="h-5 w-5 text-white/55" /> : <LockKeyhole className="h-5 w-5 text-white/55" />}
-              <div>
-                <p className="text-[11px] uppercase tracking-[0.24em] text-white/45">Access mode</p>
-                <p className="mt-1 text-sm text-white/72">{authorized ? "Review enabled" : "Locked"}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <SectionShell accent={theme.accent} description="Latest ingestion and official reporting checkpoints." eyebrow="Ingestion" title="Data freshness">
-        <div className="grid gap-4 md:grid-cols-3">
-          <div className="rounded-[0.75rem] border border-white/10 bg-white/5 p-5">
-            <p className="text-[11px] uppercase tracking-[0.24em] text-white/45">Latest run</p>
-            <p className="mt-3 text-lg text-white">{ingestion.latestRun?.id ?? "Not run"}</p>
-          </div>
-          <div className="rounded-[0.75rem] border border-white/10 bg-white/5 p-5">
-            <p className="text-[11px] uppercase tracking-[0.24em] text-white/45">Official as of</p>
-            <p className="mt-3 text-lg text-white">{ingestion.latestOfficialAsOfDate}</p>
-          </div>
-          <div className="rounded-[0.75rem] border border-white/10 bg-white/5 p-5">
-            <p className="text-[11px] uppercase tracking-[0.24em] text-white/45">Next checkpoint</p>
-            <p className="mt-3 text-lg text-white">{ingestion.nextOfficialReportDate}</p>
-          </div>
-        </div>
-      </SectionShell>
-
-      <SectionShell accent={theme.accentStrong} description="Primary and enrichment sources currently trusted by the app." eyebrow="Sources" title="Source stack">
-        <div className="grid gap-4 lg:grid-cols-3">
-          {sources.map((source) => (
-            <div key={source.id} className="rounded-[0.75rem] border border-white/10 bg-white/5 p-5">
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="rounded-full border border-white/10 px-3 py-1 text-[11px] uppercase tracking-[0.2em] text-white/45">
-                  Tier {source.trustTier}
-                </p>
-                <p className="rounded-full border border-white/10 px-3 py-1 text-[11px] uppercase tracking-[0.2em] text-white/45">
-                  {source.sourceType.replace(/_/g, " ")}
-                </p>
-                <p className="rounded-full border border-white/10 px-3 py-1 text-[11px] uppercase tracking-[0.2em] text-white/45">
-                  {snapshotBySourceId.get(source.id)?.reviewStatus ?? "no snapshot"}
-                </p>
-              </div>
-              <h2 className="mt-3 text-lg font-semibold text-white">{source.sourceName}</h2>
-              <p className="mt-2 text-sm leading-7 text-white/64">{source.notes}</p>
-              <p className="mt-3 text-xs leading-6 text-white/46">
-                {snapshotBySourceId.get(source.id)?.notes ?? "No snapshot has been generated for this source yet."}
-              </p>
-            </div>
-          ))}
-        </div>
-      </SectionShell>
-
-      <SectionShell accent={theme.accent} description="Field-level review records generated from the typed provenance layer." eyebrow="Audit" title="Field provenance review">
-        <div className="grid gap-3">
-          {audits.slice(0, 24).map((audit) => (
-            <div key={audit.id} className="rounded-[0.75rem] border border-white/10 bg-white/5 p-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm font-semibold text-white">{audit.gameId} / {audit.fieldName}</p>
-                <span className="text-[11px] uppercase tracking-[0.22em] text-white/48">{audit.reviewStatus}</span>
-              </div>
-              <p className="mt-2 text-sm leading-6 text-white/62">{audit.notes}</p>
-            </div>
-          ))}
-        </div>
-      </SectionShell>
+  const snapshots = new Map(ingestion.sourceSnapshots.map(s => [s.sourceId, s]));
+  return <>
+    <div className="rs-head">
+      <span className="rs-label">Data audit · Read only</span>
+      <h1>Source review</h1>
+      <p>Check which sources support the catalog, when the team reviewed each one and where a figure depends on an assumption.</p>
     </div>
-  );
+    <section className="rs-panel p-6">
+      <h2 className="rs-label">Data freshness</h2>
+      <div className="mt-4 grid gap-6 md:grid-cols-3">
+        {[
+          ["Last publisher milestone", formatLongDate(ingestion.latestOfficialAsOfDate)],
+          ["Review by", formatLongDate(officialDataFreshness.reviewBy)],
+          ["Last data import", ingestion.latestRun?.id ?? "No import logged"]
+        ].map(([name,value]) => <div key={name}>
+          <p className="text-sm text-zinc-400">{name}</p>
+          <p className="mt-1 break-words text-lg font-semibold">{value}</p>
+        </div>)}
+      </div>
+    </section>
+    <section className="mt-12">
+      <div className="rs-split">
+        <h2 className="rs-title">Catalog sources</h2>
+        <Link className="rs-link" href="/methodology">How we use sources <ArrowRight size={16}/></Link>
+      </div>
+      {[1,2,3].map(tier => {
+        const group = sources.filter(s => s.trustTier === tier);
+        return <details className="border-t border-white/15" key={tier}>
+          <summary className="cursor-pointer py-5 text-lg font-semibold hover:text-amber-400">Tier {tier} · {["Publisher material", "Research and metadata", "Model assumptions"][tier-1]} ({group.length})</summary>
+          <ul className="mb-6 grid gap-4 lg:grid-cols-2">
+            {group.map(s => {
+              const snapshot = snapshots.get(s.id);
+              return <li className="rs-panel space-y-3 p-5" key={s.id}>
+                <p className="rs-label">{s.sourceType.replaceAll("_"," ")} · {snapshot?.reviewStatus.replaceAll("_"," ") ?? "No snapshot"}</p>
+                {/^https?:/.test(s.sourceUrl) ? <a className="rs-link" href={s.sourceUrl} target="_blank" rel="noreferrer">{s.sourceName} <ArrowUpRight size={16}/></a> : <h3>{s.sourceName}</h3>}
+                <p className="text-sm leading-6 text-zinc-300">{s.notes}</p>
+                <p className="text-xs leading-5 text-zinc-400">Accessed {formatLongDate(s.accessedAt)}. {snapshot?.notes}</p>
+              </li>;
+            })}
+          </ul>
+        </details>;
+      })}
+    </section>
+    <section className="mt-10">
+      <div className="rs-split">
+        <h2 className="rs-title">Field provenance review</h2>
+        <span className="text-zinc-400">{audits.length} checks</span>
+      </div>
+      {catalogSeeds.map(game => {
+        const fields = audits.filter(a => a.gameId === game.id);
+        if (!fields.length) return null;
+        return <details className="border-t border-white/15" key={game.id}>
+          <summary className="cursor-pointer py-4 font-medium hover:text-amber-400">{game.title} ({fields.length})</summary>
+          <ul className="mb-5 grid gap-3 lg:grid-cols-2">
+            {fields.map(a => <li key={a.id} className="rs-panel p-4">
+              <p className="rs-label">{a.fieldName.replaceAll("_"," ")} · {a.reviewStatus.replaceAll("_"," ")}</p>
+              <p className="mt-2 text-sm leading-6 text-zinc-300">{a.notes}</p>
+            </li>)}
+          </ul>
+        </details>;
+      })}
+    </section>
+  </>;
 }

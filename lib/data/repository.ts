@@ -3,6 +3,7 @@ import { gameThemes } from "@/config/gameThemes";
 import rawIngestionRuns from "@/data/raw/ingestion-runs.json";
 import rawSourceSnapshots from "@/data/raw/source-snapshots.json";
 import {
+  annualMilestones,
   currentModelVersion,
   gameProfiles,
   games,
@@ -11,6 +12,7 @@ import {
   platforms,
   regions,
   releases,
+  salesReviewDate,
   sources,
   buildUncertaintyRange
 } from "@/data/normalized/seed";
@@ -18,6 +20,7 @@ import {
   DashboardGameRow,
   DerivedSalesFact,
   Game,
+  GameProfile,
   Methodology,
   Platform,
   Region,
@@ -31,12 +34,49 @@ import {
 import { filterDashboardRows } from "@/lib/metrics/aggregations";
 import { officialDataFreshness } from "@/lib/data/freshness";
 
-const lastVerifiedAt = "2026-03-17";
+const lastVerifiedAt = salesReviewDate;
 const ingestionRuns = rawIngestionRuns as IngestionRun[];
 const sourceSnapshots = rawSourceSnapshots as SourceSnapshot[];
 
 function getProfile(gameId: string) {
   return gameProfiles.find((profile) => profile.gameId === gameId);
+}
+
+function platformAllocations(game: Game, profile: GameProfile, weights: number[]) {
+  const devices = Object.entries(profile.platformShares).map(([platformId, share]) => {
+    const release = releases.find(item => item.gameId === game.id && item.platformId === platformId);
+    if (!release) throw new Error(`No release for ${game.id} on ${platformId}`);
+    const start = Math.max(
+      Number(release.releaseDate.slice(0, 4)),
+      platforms.find(platform => platform.id === platformId)?.releaseYear ?? game.releaseYear
+    );
+    const offset = Math.max(0, start - game.releaseYear);
+    return { platformId, offset, remaining: share * game.estimatedLifetimeUnitsM, amounts: [] as number[] };
+  });
+
+  if (game.confirmedLifetimeUnitsM) {
+    // Preserve both the chronological milestones and our assumed lifetime
+    // device totals. A later port only draws from changes after its release.
+    for (const [index, weight] of weights.entries()) {
+      const available = devices.filter(device => device.offset <= index);
+      const capacity = available.reduce((sum, device) => sum + device.remaining, 0);
+      const change = weight * game.confirmedLifetimeUnitsM;
+      if (change > capacity + 1e-8) throw new Error(`Review platform shares for ${game.id} in ${game.releaseYear + index}.`);
+      const fraction = capacity > 0 ? Math.min(1, change / capacity) : 0;
+      for (const device of available) {
+        const allocation = device.remaining * fraction;
+        device.amounts.push(allocation);
+        device.remaining -= allocation;
+      }
+    }
+  } else {
+    for (const device of devices) {
+      const eligible = weights.slice(device.offset);
+      const total = eligible.reduce((sum, weight) => sum + weight, 0);
+      device.amounts = eligible.map(weight => device.remaining * (total > 0 ? weight / total : 1 / eligible.length));
+    }
+  }
+  return devices;
 }
 
 function buildDerivedSalesFacts(): DerivedSalesFact[] {
@@ -46,24 +86,28 @@ function buildDerivedSalesFacts(): DerivedSalesFact[] {
     const profile = getProfile(game.id);
     if (!profile) continue;
 
-    const years = Array.from(
-      { length: new Date(lastVerifiedAt).getFullYear() - game.releaseYear + 1 },
-      (_, index) => game.releaseYear + index
-    );
-    const normalizedWeights =
-      profile.yearlyWeights.length >= years.length
-        ? profile.yearlyWeights.slice(0, years.length)
-        : [...profile.yearlyWeights, ...Array.from({ length: years.length - profile.yearlyWeights.length }, () => 0)];
-    const weightTotal = normalizedWeights.reduce((sum, value) => sum + value, 0);
-    const totalUnits = game.estimatedLifetimeUnitsM;
+    const reports = annualMilestones(game.id);
+    const duration = reports.size || Number(lastVerifiedAt.slice(0, 4)) - game.releaseYear + 1;
+    if (reports.size && !reports.has(game.releaseYear)) throw new Error(`Missing first-year milestone for ${game.id}`);
+    const weights = Array.from({ length: duration }, (_, index) => profile.yearlyWeights[index] ?? 0);
+    const sourcesByYear = weights.map((_, index) => {
+      const year = game.releaseYear + index;
+      const endpoints = [reports.get(year - 1), reports.get(year)].flatMap(report => report ? [report.sourceId] : []);
+      return Array.from(new Set([
+        ...endpoints,
+        ...(game.fieldProvenance.lifetimeUnits.sourceIds ?? []),
+        ...(game.id === "gta_vi" ? ["vice-vi-platforms"] : []),
+        "manual-model-v1"
+      ]));
+    });
 
-    for (const [platformId, platformShare] of Object.entries(profile.platformShares)) {
+    for (const { platformId, offset, amounts } of platformAllocations(game, profile, weights)) {
       for (const [regionId, regionShare] of Object.entries(profile.regionShares)) {
         let cumulative = 0;
 
-        years.forEach((year, index) => {
-          const yearlyWeight = weightTotal > 0 ? normalizedWeights[index] / weightTotal : 0;
-          const units = totalUnits * platformShare * regionShare * yearlyWeight;
+        amounts.forEach((amount, index) => {
+          const year = game.releaseYear + offset + index;
+          const units = amount * regionShare;
           const confidenceValue =
             profile.confidenceBase *
             (game.confirmedLifetimeUnitsM ? 1 : 0.82) *
@@ -76,17 +120,15 @@ function buildDerivedSalesFacts(): DerivedSalesFact[] {
             platformId,
             regionId,
             year,
-            estimatedUnitsSoldM: Number(units.toFixed(4)),
-            cumulativeUnitsSoldM: Number(cumulative.toFixed(4)),
-            estimatedRevenueUsdM: Number((units * game.averageSellingPriceUsd).toFixed(3)),
+            estimatedUnitsSoldM: Number(units.toFixed(6)),
+            cumulativeUnitsSoldM: Number(cumulative.toFixed(6)),
+            estimatedRevenueUsdM: Number((units * game.averageSellingPriceUsd).toFixed(6)),
             confidenceScore: Number(confidenceValue.toFixed(2)),
             methodologyId: game.methodologyId,
             modelVersion: currentModelVersion,
             uncertaintyRange: buildUncertaintyRange(units, confidenceValue),
-            sourceIds: game.confirmedLifetimeUnitsM
-              ? ["ttwo-investor-feb-2026", "manual-model-v1"]
-              : ["manual-model-v1", "mobygames-catalog"],
-            isModeled: !game.confirmedLifetimeUnitsM,
+            sourceIds: sourcesByYear[offset + index],
+            isModeled: true,
             lastVerifiedAt
           });
         });
@@ -293,7 +335,10 @@ function buildDashboardKpiValue(
 }
 
 export function getDashboardSummary(filters?: Parameters<typeof filterDashboardRows>[1]): DashboardSummary {
-  const rows = filters ? filterDashboardRows(getDashboardRows(), filters) : getDashboardRows();
+  // GTA Online and Red Dead Online reach includes owners of the base
+  // game. Counting that reach as additional purchases would double-count.
+  const rows = (filters ? filterDashboardRows(getDashboardRows(), filters) : getDashboardRows())
+    .filter(row => row.game.kind !== "online_service");
   const officialRows = rows.filter((row) => row.confirmedUnitsM);
   const modeledRows = rows.filter((row) => !row.confirmedUnitsM);
   const totalUnits = rows.reduce((sum, row) => sum + row.blendedUnitsM, 0);
@@ -302,10 +347,26 @@ export function getDashboardSummary(filters?: Parameters<typeof filterDashboardR
   const strongestOfficialAnchor = officialRows.slice().sort((a, b) => b.blendedUnitsM - a.blendedUnitsM)[0];
   const highestUncertaintyTitle = rows.slice().sort((a, b) => a.confidence - b.confidence)[0];
   const latestRun = getIngestionStatus().latestRun;
+  const salesTotal = (value: number, field: "lifetimeUnits" | "revenueEstimate") => {
+    const unit = field === "lifetimeUnits" ? "million_units" : "usd_millions";
+    const sourceIds = Array.from(new Set(rows.flatMap(row => row.game.fieldProvenance[field].sourceIds ?? [])));
+    return {
+      ...buildDashboardKpiValue(value, unit, rows[0], field),
+      sourceIds,
+      confidence: Number(averageConfidence.toFixed(2)),
+      range: buildUncertaintyRange(value, averageConfidence),
+      provenance: {
+        tag: "modeled" as const,
+        label: "Catalog estimate",
+        reason: "The total combines title benchmarks and model estimates. Standalone online services are excluded.",
+        sourceIds
+      }
+    };
+  };
 
   return {
-    totalUnits: buildDashboardKpiValue(totalUnits, "million_units", strongestOfficialAnchor ?? rows[0], "lifetimeUnits"),
-    totalRevenue: buildDashboardKpiValue(totalRevenue, "usd_millions", strongestOfficialAnchor ?? rows[0], "revenueEstimate"),
+    totalUnits: salesTotal(totalUnits, "lifetimeUnits"),
+    totalRevenue: salesTotal(totalRevenue, "revenueEstimate"),
     officialAnchorCount: buildDashboardKpiValue(officialRows.length, "titles", strongestOfficialAnchor ?? rows[0], "lifetimeUnits"),
     modeledTitleCount: buildDashboardKpiValue(modeledRows.length, "titles", highestUncertaintyTitle ?? rows[0], "metadata"),
     averageConfidence: buildDashboardKpiValue(averageConfidence, "score", highestUncertaintyTitle ?? rows[0], "metadata"),
@@ -373,7 +434,7 @@ export function getLastVerifiedAt() {
 }
 
 export function getUniverseSummary() {
-  const dashboardRows = getAnalyticsDashboardRows();
+  const dashboardRows = getAnalyticsDashboardRows().filter(row => row.game.kind !== "online_service");
   const totalTrackedLifetimeUnits = dashboardRows.reduce((sum, row) => sum + row.blendedUnitsM, 0);
   const totalEstimatedRevenue = dashboardRows.reduce((sum, row) => sum + row.estimatedRevenueUsdM, 0);
   const totalPlatformsTracked = platforms.length;

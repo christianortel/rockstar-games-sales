@@ -1,0 +1,27 @@
+.game-poster { position: relative; min-width: 0; }
+.game-poster > a { display: block; }
+.box-art { position: relative; width: 100%; aspect-ratio: 4 / 5; border-radius: 9px; overflow: hidden; background: #1b1b20; isolation: isolate; }
+.box-art::after { position: absolute; content: ""; inset: 0; border: 1px solid #ffffff20; border-radius: inherit; pointer-events: none; }
+/* Preserve the whole front, including horizontal N64 boxes and square jewel cases. */
+.box-art::before { content: ""; position: absolute; inset: -15%; background: var(--art) center/cover; filter: blur(14px) brightness(.48); }
+.box-art img { object-fit: contain; }
+.game-poster .box-art { transition: transform .25s; }
+.game-poster:hover .box-art { transform: translateY(-2px); }
+.game-poster:hover .box-art::after { border-color: #ffffff6b; }
+.game-poster:hover h3 { color: var(--gold); }
+.box-rank { position: absolute; top: 9px; left: 9px; font: 400 19px/1 var(--font-display); background: #080809e8; border: 1px solid #ffffff30; padding: 7px 8px; text-align: center; min-width: 34px; border-radius: 5px; }
+.game-poster > .save-game { position: absolute; top: 9px; right: 9px; width: 36px; min-height: 36px; height: 36px; border-radius: 6px; background: #080809dc; transition: opacity .15s; }
+@media (hover: hover) {
+  .game-poster:not(:hover,:focus-within) > .save-game[aria-pressed=false] { opacity: 0; }
+}
+.game-poster h3 { margin-top: 13px; font-size: 16px; font-weight: 630; letter-spacing: -.025em; line-height: 1.3; }
+.box-data { margin-top: 7px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 9px; }
+.box-data strong { font-size: 15px; font-weight: 650; }
+.box-data span { color: var(--muted); font-size: 12px; }
+.no-cover { position: absolute; inset: 0; display: flex; justify-content: space-between; flex-direction: column; padding: 10%; background: linear-gradient(130deg, #303139, #17171a); font: 400 clamp(18px, 2vw, 33px)/1.15 var(--font-display); text-transform: uppercase; }
+.no-cover small { font: 600 13px var(--font-body); color: var(--gold); }
+@media (max-width: 600px) {
+  .game-poster h3 { font-size: 15px; }
+  .box-rank { font-size: 16px; min-width: 29px; top: 6px; left: 6px; }
+  .game-poster > .save-game { right: 6px; top: 6px; }
+}

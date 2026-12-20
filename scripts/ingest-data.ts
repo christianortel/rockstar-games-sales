@@ -4,7 +4,10 @@ import path from "node:path";
 
 import { currentModelVersion, officialSalesEvents, sources } from "@/data/normalized/seed";
 import rawGameEnrichment from "@/data/raw/game-enrichment.json";
+import previousRuns from "@/data/raw/ingestion-runs.json";
+import previousSnapshots from "@/data/raw/source-snapshots.json";
 import { officialDataFreshness } from "@/lib/data/freshness";
+import { reviewedSourceHash } from "@/scripts/reviewed-source";
 import { IngestionRun, SourceSnapshot } from "@/types/domain";
 
 const SNAPSHOT_FILE = path.join(process.cwd(), "data", "raw", "source-snapshots.json");
@@ -36,7 +39,7 @@ async function fetchSnapshot(source: (typeof sources)[number]): Promise<SourceSn
         "user-agent": "rockstar-sales-universe-ingest/1.0 (portfolio data audit)"
       }
     });
-    const body = await response.text();
+    const body = await response.arrayBuffer();
     const isDocumentedException = source.id === "mobygames-catalog" && response.status === 403;
 
     return {
@@ -44,7 +47,7 @@ async function fetchSnapshot(source: (typeof sources)[number]): Promise<SourceSn
       sourceId: source.id,
       sourceUrl: source.sourceUrl,
       capturedAt,
-      contentHash: hashContent(body),
+      contentHash: createHash("sha256").update(new Uint8Array(body)).digest("hex"),
       extractionMethod: "http_fetch_hash_only",
       reviewStatus: response.ok ? "approved" : isDocumentedException ? "documented_exception" : "needs_review",
       notes: response.ok
@@ -69,9 +72,37 @@ async function fetchSnapshot(source: (typeof sources)[number]): Promise<SourceSn
 
 async function main() {
   const startedAt = new Date();
-  const snapshots = await Promise.all(sources.map(fetchSnapshot));
+  // Use --record-review=YYYY-MM-DD only after checking the dated records
+  // against their source material. Retain older evidence for untouched sources.
+  const reviewDate = process.argv.find(arg => arg.startsWith("--record-review="))?.split("=")[1];
+  if (reviewDate && !sources.some(source => source.accessedAt === reviewDate)) {
+    throw new Error(`No sources were reviewed on ${reviewDate}.`);
+  }
+  const snapshots = await Promise.all(sources.map(async (source): Promise<SourceSnapshot> => {
+    const previous = previousSnapshots.find(item => item.sourceId === source.id && item.sourceUrl === source.sourceUrl);
+    if (!reviewDate && previous?.extractionMethod === "reviewed_record_hash") {
+      // A successful download alone cannot re-approve a changed citation.
+      if (reviewedSourceHash(source) !== previous.contentHash) throw new Error(`Review changed citation ${source.id}.`);
+      return previous as SourceSnapshot;
+    }
+    if (!reviewDate || source.sourceType === "manual_model") return fetchSnapshot(source);
+    if (source.accessedAt !== reviewDate) {
+      if (!previous) throw new Error(`No previous evidence for ${source.id}.`);
+      return previous as SourceSnapshot;
+    }
+    return {
+      id: `${source.id}-review-${reviewDate}`,
+      sourceId: source.id,
+      sourceUrl: source.sourceUrl,
+      capturedAt: new Date().toISOString(),
+      contentHash: reviewedSourceHash(source),
+      extractionMethod: "reviewed_record_hash",
+      reviewStatus: "approved",
+      notes: "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+    };
+  }));
   const run: IngestionRun = {
-    id: `ingest-${startedAt.toISOString().slice(0, 10)}`,
+    id: reviewDate ? `review-${reviewDate}` : `ingest-${startedAt.toISOString().slice(0, 10)}`,
     startedAt: startedAt.toISOString(),
     completedAt: new Date().toISOString(),
     status: snapshots.some((snapshot) => snapshot.reviewStatus === "needs_review" || snapshot.reviewStatus === "documented_exception") ? "warning" : "success",
@@ -81,14 +112,15 @@ async function main() {
     modelVersion: currentModelVersion,
     notes: [
       `Official baseline: ${officialDataFreshness.latestOfficialLabel} (${officialDataFreshness.latestOfficialAsOfDate}).`,
-      `Next official refresh checkpoint: ${officialDataFreshness.nextOfficialReportLabel} on ${officialDataFreshness.nextOfficialReportDate}.`,
+      `Internal review by ${officialDataFreshness.reviewBy}. ${officialDataFreshness.nextOfficialReportLabel} date: ${officialDataFreshness.nextOfficialReportDate}.`,
+      ...(reviewDate ? [`Reviewed records dated ${reviewDate}. Older snapshots retained for unchanged references.`] : []),
       "This run stores hashes and review status for source auditability; it does not store copyrighted source bodies."
     ]
   };
 
   mkdirSync(path.dirname(SNAPSHOT_FILE), { recursive: true });
   writeFileSync(SNAPSHOT_FILE, `${JSON.stringify(snapshots, null, 2)}\n`, "utf8");
-  writeFileSync(RUN_FILE, `${JSON.stringify([run], null, 2)}\n`, "utf8");
+  writeFileSync(RUN_FILE, `${JSON.stringify([...previousRuns.filter(item => item.id !== run.id), run], null, 2)}\n`, "utf8");
 
   console.log(`wrote ${snapshots.length} source snapshots to ${SNAPSHOT_FILE}`);
   console.log(`wrote ingestion run ${run.id} to ${RUN_FILE}`);

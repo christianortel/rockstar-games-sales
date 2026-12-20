@@ -1,26 +1,24 @@
-import { getFeaturedDashboardRows } from "@/lib/data/repository";
-import { formatMillions } from "@/lib/formatters";
+import { launchValue } from "@/components/game/summary";
+import { launchRecords } from "@/data/normalized/launch-records";
+import { localArt } from "@/lib/og/local-art";
 import { contentType, renderRockstarOgImage, size } from "@/lib/og/render-og-image";
 
-export const runtime = "edge";
-export const alt = "Rockstar Sales Universe compare mode preview";
+export const alt = "Rockstar Sales Universe compares opening-day GTA retail sales";
 export { contentType, size };
 
-export default function Image() {
-  const leaders = getFeaturedDashboardRows()
-    .slice()
-    .sort((a, b) => b.blendedUnitsM - a.blendedUnitsM)
-    .slice(0, 2);
-
+export default async function Image() {
+  const opening = launchRecords.filter((item) =>
+    item.window === "day_one" && item.territory === "Worldwide" && item.metric === "retail_usd"
+  );
   return renderRockstarOgImage({
-    eyebrow: "Compare mode",
-    title: "Build a Rockstar head-to-head slate",
-    description: "Compare lifetime scale, platform spread, regional mix, confidence, and source context across selected titles.",
-    accent: "#ff7a3d",
-    secondary: "#f5c84b",
-    metrics: leaders.map((row) => ({
-      label: row.game.title,
-      value: formatMillions(row.blendedUnitsM)
+    eyebrow: "Compare games",
+    title: "Opening day",
+    description: "Compare launch sales, lifetime copies and platform releases for up to four Rockstar titles.",
+    artwork: await localArt("gta_vi"),
+    metrics: opening.map((item) => ({
+      label: item.title,
+      value: launchValue(item),
+      note: item.gameId === "gta_v" ? "Excludes Brazil and Japan" : "Estimated retail sales"
     }))
   });
 }

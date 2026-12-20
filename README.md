@@ -1,331 +1,70 @@
-# ROCKSTAR SALES UNIVERSE
+# Rockstar Sales Universe
 
-`ROCKSTAR SALES UNIVERSE` is a Next.js project I built around Rockstar Games' release history, sales estimates, platform breakdowns, release timelines, and a browser-based SQL lab.
+How much did players spend on GTA VI on launch day? How did GTA V and Red Dead Redemption 2 compare over their first three days? This independent fan project lets you compare Rockstar releases and trace each launch figure back to its source.
 
-The main thing I wanted was for it to feel like an actual product, not just a spreadsheet with charts dropped into a dark theme.
+**December 19, 2026 snapshot** · 55 catalog entries · 121 publisher milestones · 33 launch records across 10 games
 
-![Homepage hero](./docs/screenshots/readme-homepage-hero.png)
+![Rockstar Sales Universe home](./docs/screenshots/readme-homepage-hero.png)
 
-## What This Is
+## Reading the numbers
 
-This repo is a multi-surface Rockstar explorer with a few different ways to move through the same dataset:
+Three figures tell different parts of the GTA VI launch story.
 
-- a homepage that acts like a front door into the whole project
-- a catalog explorer with search and quick filters
-- themed title pages with platform and release context
-- a compare mode for head-to-head game breakdowns
-- a SQL data lab for looking at the raw tables directly
-- a methodology page that keeps the confidence and modeling rules visible
+| Figure | What it measures | Source |
+| --- | --- | --- |
+| 32.5 million copies | Purchases before release | [Rockstar Games, Nov 20](https://www.take2games.com/ir/news/grand-theft-auto-vi-shatters-entertainment-box-office-records) |
+| $3.79 billion | Rockstar’s estimate of worldwide retail spending through launch day, November 19 | [Take-Two, Form 8-K exhibit](https://www.sec.gov/Archives/edgar/data/946581/000162828026075217/exhibit9918k.htm) |
+| 61.8 million copies | Alinea’s estimate of cumulative sales to players in under a month, including preorders | [Alinea Analytics, Dec 18](https://alineaanalytics.substack.com/p/insights-from-our-pc-and-console) |
 
-## What The Current Build Does
+**Publisher reports** can count shipments to retailers (sell-in) or purchases by players (sell-through). The archive preserves qualifiers such as “over” and “nearly.” Compare the same market, metric and time window. Adding cumulative milestones together counts the same copies repeatedly.
 
-### 1. Full Rockstar release catalog
+**Independent estimates** fill gaps between publisher reports. The GTA VI chart plots each Alinea estimate on its publication date. As of December 19, the publisher reports reviewed here gave no post-launch total for copies sold.
 
-The catalog is not only the obvious blockbuster games.
+**Modeled figures** cover gaps in the catalog, including platform and region breakdowns. For GTA V and RDR2 the model estimates annual changes from each year’s last reported milestone. Report dates vary. Estimated gross sales use units and an assumed average selling price, before fees and other deductions. The blended view uses publisher unit totals where available and estimates elsewhere. Editions and expansions may overlap.
 
-It includes:
+## Explore the app
 
-- mainline releases
-- mission packs
-- expansions
-- online layers
-- re-releases and variants
+- **Home** - Swipe through four game spotlights, open a figure to check its source, or try the five-star trivia challenge. Every answer links to the underlying launch record.
+- **Games** — Press `/` to search by title, series or character. Browse the release timeline and save favorites in this browser.
+- **[Compare](./docs/screenshots/readme-compare.png)** — Choose two to four games. Try GTA IV, V and VI for opening-day retail sales, then switch to GTA V and RDR2 for their first three days. Copy a link to the matchup.
+- **Records** — Follow title and franchise milestones. Filter the source archive by game, market or measure and expand a row to open the original report.
+- **[Dashboard](./docs/screenshots/readme-dashboard-sources.png)** — Filter rankings, inspect the model and share a filtered view. Online services are tracked separately from game sales.
+- **Online** — Follow GTA Online and GTA+ updates. Try a hypothetical GTA VI multiplayer scenario by changing how many people play, how many pay and what they spend. The sources reviewed give no confirmed multiplayer launch date.
+- **[Data Lab](./docs/screenshots/readme-data-lab.png)** — Run a single read-only `SELECT` in a browser worker with AlaSQL. Start with one of six examples, inspect the 11 tables or export results as CSV.
 
-That matters because `GTA V`, `GTA Online`, `Undead Nightmare`, and `Bully: Scholarship Edition` should not all be flattened into the same type of entry.
+### Cover artwork
 
-### 2. Real cover art and richer title metadata
+Every release has its own local image, including digital-only titles and special editions. [The cover index](./config/coverArt.json) maps each game to a file and source. Credits include the Libretro thumbnail archives, LaunchBox Games Database contributors, Rockstar store artwork and the cover collections linked in the index. Artwork belongs to the respective rights holders. Keep each front uncropped and add a matching index entry when adding a new release.
 
-The app now pulls cover art and short metadata through [`scripts/fetch-metadata.ts`](./scripts/fetch-metadata.ts), then stores that enrichment in [`data/raw/game-enrichment.json`](./data/raw/game-enrichment.json).
+## Run locally
 
-That gives the catalog:
+Use Node.js 22 and npm. The Next.js 16 and TypeScript app runs with the checked-in data and needs no database credentials.
 
-- actual cover art for the long tail
-- better short summaries on cards
-- stronger fallback behavior for variants and related releases
-
-### 3. Homepage that feels interactive
-
-The homepage is no longer just a static intro block.
-
-It now includes:
-
-- an art-backed hero
-- a browsable `Active World` panel
-- a GTA VI forecast section with official Rockstar artwork
-- a horizontal release timeline that shows covers and modeled revenue
-- direct jump-off points into the rest of the app
-
-### 4. Clear data honesty
-
-I wanted the app to stay explicit about what is official and what is modeled.
-
-The project separates:
-
-- `Confirmed`
-- `Estimated`
-- `Blended`
-
-So the UI can stay ambitious without pretending every number is equally real.
-
-## Product Surfaces
-
-### Homepage
-
-The homepage is the quickest way to understand the project. It lets you browse the catalog, flip through featured worlds, scan revenue context, and jump into deeper pages.
-
-### Dashboard
-
-The dashboard is the broadest analytics view. It is where the full catalog can be sliced by franchise, platform family, generation, role, and release type.
-
-![Dashboard sources and provenance](./docs/screenshots/readme-dashboard-sources.png)
-
-### Game Pages
-
-Each title page is treated more like its own little world than a generic template. That includes key art, logo treatment, platform cards, timeline context, and provenance.
-
-### Compare Mode
-
-Compare mode is for building a short slate and seeing how those games stack up against each other in a cleaner head-to-head format.
-
-![Compare mode](./docs/screenshots/readme-compare.png)
-
-### Data Lab
-
-The SQL lab is there because I did not want polished charts to be the only way someone could inspect the project. You can query the local tables directly in-browser.
-
-![Data lab](./docs/screenshots/readme-data-lab.png)
-
-## Tech Stack
-
-- Next.js 16 App Router
-- TypeScript
-- Tailwind CSS
-- Framer Motion
-- Recharts
-- AlaSQL
-- local normalized seed data plus derived fact tables
-
-## Project Structure
-
-```text
-app/
-  page.tsx
-  dashboard/page.tsx
-  compare/page.tsx
-  data-lab/page.tsx
-  game/[slug]/page.tsx
-  methodology/page.tsx
-components/
-  cards/
-  charts/
-  compare/
-  dashboard/
-  data-lab/
-  game/
-  layout/
-  ui/
-config/
-data/
-  raw/
-  normalized/
-docs/
-  screenshots/
-lib/
-  data/
-  formatters/
-  metrics/
-  themes/
-scripts/
-types/
-```
-
-## Data Model
-
-Typed domain entities live in [`types/domain.ts`](./types/domain.ts).
-
-The main ones are:
-
-- `Game`
-- `Platform`
-- `Release`
-- `OfficialSalesEvent`
-- `DerivedSalesFact`
-- `Methodology`
-- `SourceRecord`
-- `GameEnrichment`
-
-The fields that matter most to the shape of the app are things like `kind`, `rockstarRole`, `analyticsCoverage`, and `releaseDatePrecision`.
-
-## Data Flow
-
-The current build is still seed-first, but the structure is set up so the source layer can grow later.
-
-Current flow:
-
-1. raw references and metadata live under [`data/raw`](./data/raw)
-2. normalized catalog entities live under [`data/normalized`](./data/normalized)
-3. repository helpers shape the product layer
-4. presenter utilities turn the data into card-ready and chart-ready views
-5. the SQL lab exposes the table layer directly
-
-Useful scripts:
-
-- `npm run data:fetch`
-- `npm run data:normalize`
-- `npm run data:derived`
-- `npm run data:ingest`
-- `npm run data:validate`
-- `npm run data:official-anchors`
-- `npm run audit:queue`
-- `npm run audit:strict-blocker`
-- `npm run audit:health`
-- `npm run audit:enrichment-dry-run`
-- `npm run release:verify`
-- `npm run release:verify:strict`
-- `npm run app:verify`
-- `npm run app:visual`
-- `npm run docs:screenshots`
-- `npm run dev`
-- `npm run build`
-
-For production setup, database import, and interview-demo readiness, see [`docs/PRODUCTION_RUNBOOK.md`](./docs/PRODUCTION_RUNBOOK.md).
-
-## Production Readiness
-
-The project is set up for a Supabase Postgres backend, but it still runs locally without a database through the seed-data fallback.
-
-Current production status:
-
-- Drizzle schema and migration files are in place.
-- Import and smoke-test scripts are in place.
-- `/api/health` checks real database connectivity when `DATABASE_URL` is configured.
-- `npm run release:verify` runs the standard local release gate.
-- `npm run release:verify:strict` is the final gate after Supabase is connected.
-- The remaining external blocker is a real Supabase `DATABASE_URL` so `db:push`, `db:import`, `db:smoke`, and strict readiness can run against the production database.
-
-Before calling the project full-stack complete, I would run:
-
-```bash
-npm run db:push
-npm run db:import
-npm run db:smoke
-npm run audit:readiness:strict
-npm run release:verify:strict
-```
-
-## Modeling Approach
-
-Not every Rockstar release has a public title-level sales milestone, so the app uses a lower-confidence model where direct disclosure stops.
-
-That modeled layer takes into account:
-
-- release year
-- release type
-- platform footprint
-- franchise strength
-- Rockstar's role on the title
-- inheritance from parent titles for expansions, mission packs, variants, and online layers
-
-What I am not claiming:
-
-- exact historical sell-through by platform
-- official revenue reporting
-- fake precision on old catalog titles with weak source coverage
-
-## Running Locally
-
-Install dependencies and start the app:
-
-```bash
-npm install
+```sh
+npm ci
 npm run dev
 ```
 
-For a production build:
+Open [localhost:3000](http://localhost:3000). For production mode, stop the development server, run `npm run build`, then `npm start`. The [production runbook](./docs/PRODUCTION_RUNBOOK.md) covers optional PostgreSQL setup with Drizzle and Supabase.
 
-```bash
-npm run build
-npm run start
+## Refresh the data
+
+This is a reviewed snapshot. New reports require a source check and a data edit.
+
+1. Record the publication and review date in [sources.json](./data/raw/sources.json). Add dated publisher figures with their original units and qualifiers to [official-sales-events.json](./data/raw/official-sales-events.json).
+2. Update [launch records](./data/normalized/launch-records.ts) or [online news and GTA VI estimates](./data/normalized/rockstar-watch.ts) as appropriate. Check the [model inputs](./data/normalized/seed.ts), [review dates](./lib/data/freshness.ts) and [extraction examples](./data/raw/official-anchor-fixtures.json) when the baseline changes.
+3. After reviewing each citation, replace `YYYY-MM-DD` with the matching source review date and run the checks.
+
+```sh
+npm run data:ingest -- --record-review=YYYY-MM-DD
+npm run data:validate
+npm run data:official-anchors
+npm run data:official-extraction
+npm run data:enrichment:validate
 ```
 
-Type check:
+The review command hashes local citations and observations. Plain `npm run data:ingest` checks existing source snapshots and fetches eligible references. Neither command discovers new sales figures. To preview a metadata refresh for covers and descriptions, use `npm run data:fetch -- --dry-run --limit=5`.
 
-```bash
-npm run lint
-```
+## Verification
 
-Note: `npm run lint` currently runs `tsc --noEmit`.
-
-Also, do not run `npm run build` while a dev server is already running against the same workspace. Both commands write to `.next`, and on Windows that can blow up the dev server cache.
-
-## Interview Demo Path
-
-If I were walking someone through the project in an interview, I would not start with the code. I would show the product first, then back into the technical choices.
-
-1. Start on the homepage and use the `Active World` panel to show that this is an interactive catalog, not a static landing page.
-2. Open the dashboard and switch between `Overview`, `Sources`, and `Model Audit` to show the trust layer, official anchors, and modeled boundaries.
-3. Use a preset like `GTA vs Red Dead` or `Official anchors only` to show that the dashboard state is shareable through the URL.
-4. Open `Grand Theft Auto V` or `Red Dead Redemption 2` and point out the release context, field provenance, confidence reasons, and title-level presentation.
-5. Open compare mode and build a short matchup so the app feels like a tool instead of just a report.
-6. End in the Data Lab or source review page to show that the polished UI still has an inspectable data layer behind it.
-
-The main talking point is that official Take-Two/Rockstar disclosures are treated as anchors, while undisclosed title/platform/region details are clearly marked as modeled. That is the difference between making a flashy chart and making a defensible data product.
-
-## Why I Built It
-
-This project let me combine a few things I actually care about in one repo:
-
-- frontend presentation
-- product framing
-- data modeling
-- source transparency
-- themed UI systems instead of one-off pages
-
-I wanted something that could still feel cinematic and opinionated without hiding the uncertainty in the data.
-
-## Roadmap
-
-This is not the final state of the project.
-
-If I were treating the next phase more like a serious product roadmap instead of a loose wishlist, this is where I would push it:
-
-### 1. Data quality and catalog depth
-
-- improve long-tail cover art and metadata quality so older and lower-visibility titles feel less like second-class entries
-- add tighter release-specific context for legacy games, including better release dates, platform notes, and edition lineage
-- expand enrichment beyond short summaries into developer history, release context, and notable production facts
-- tighten title matching and fallback logic in the metadata pipeline so edge-case releases need less manual cleanup
-
-### 2. Provenance and trust layer
-
-- surface sources more aggressively in the UI instead of keeping most of the trust model tucked into methodology and drawers
-- show which fields are official, inferred, inherited, or modeled at the component level
-- make confidence easier to understand by tying it to visible reasons instead of only a score
-- add clearer source trails for covers, metadata, revenue assumptions, and release chronology
-
-### 3. Product and interaction improvements
-
-- keep making the homepage feel more alive with stronger transitions, richer title switching, and better world-to-world navigation
-- expand compare mode into something more shareable with saved presets, deep links, and clearer matchup summaries
-- add more title-specific detail modules so older games have stronger identity instead of relying mostly on the shared system
-- improve mobile presentation for the densest surfaces so the app still feels intentional on smaller screens
-
-### 4. Performance, accessibility, and technical polish
-
-- reduce dashboard and heavy route cost further through more aggressive code-splitting and asset discipline
-- audit image delivery, caching behavior, and large-art loading so the visual side stays strong without dragging the app down
-- improve keyboard navigation, contrast checks, semantics, and screen-reader clarity across interactive areas
-- treat Core Web Vitals, bundle size, and route-level rendering behavior as first-class product quality concerns
-
-### 5. SEO and discoverability
-
-- add stronger metadata, social cards, and route-specific descriptions for the major app surfaces
-- improve structured page content so title pages and methodology pages are more indexable and easier to understand at a glance
-- make the project easier to share externally with cleaner screenshots, richer README documentation, and better route previews
-
-### 6. Platform and backend evolution
-
-- move to a persistent backend if the dataset grows beyond what local seed files handle comfortably
-- separate raw ingestion, normalized entities, derived facts, and presentation data more cleanly for future updates
-- add admin-style workflows for source updates and enrichment review if the project becomes a living dataset
-- preserve the current product layer so frontend components stay mostly data-source agnostic during that transition
+`npm run lint` runs TypeScript checks. For the full local release check, install Chromium with `npx playwright install chromium`, stop the dev server and run `npm run release:verify`. It checks dependencies and data, builds the app, starts a temporary server on port 3020, runs desktop and mobile Playwright tests and refreshes the screenshots.

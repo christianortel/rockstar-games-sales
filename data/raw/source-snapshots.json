@@ -1,13 +1,423 @@
 [
   {
-    "id": "ttwo-investor-feb-2026-2026-04-29",
+    "id": "rockstar-vi-release-review-2026-12-19",
+    "sourceId": "rockstar-vi-release",
+    "sourceUrl": "https://www.take2games.com/ir/news/grand-theft-auto-vi-now-available",
+    "capturedAt": "2026-12-20T04:23:52.799Z",
+    "contentHash": "16dd9e2af66187127b80795f6df4bc859e82b866a000ceb58fda19953fc460f9",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "rockstar-vi-launch-review-2026-12-19",
+    "sourceId": "rockstar-vi-launch",
+    "sourceUrl": "https://www.sec.gov/Archives/edgar/data/946581/000162828026075217/exhibit9918k.htm",
+    "capturedAt": "2026-12-20T04:23:52.802Z",
+    "contentHash": "69fc8030aade37e8760c4c376f64a9683c6b32e6483cd58203deadfded118050",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "alinea-dec-2026-review-2026-12-19",
+    "sourceId": "alinea-dec-2026",
+    "sourceUrl": "https://alineaanalytics.substack.com/p/insights-from-our-pc-and-console",
+    "capturedAt": "2026-12-20T04:23:52.802Z",
+    "contentHash": "97628ca27c108cedbc7e6befdbde4503d9a7d4dd56e3bb0016f75f4351f4f57c",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "vice-vi-platforms-review-2026-12-19",
+    "sourceId": "vice-vi-platforms",
+    "sourceUrl": "https://www.vice.com/en/article/gta-6-sales-so-far-december-2026/",
+    "capturedAt": "2026-12-20T04:23:52.802Z",
+    "contentHash": "3cecba5d1e98ae0783d52a1f7b2747ddd677457cb1bf6caaf4cc051b68ac8da2",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-investor-nov-2026-review-2026-12-19",
+    "sourceId": "ttwo-investor-nov-2026",
+    "sourceUrl": "https://ir.take2games.com/static-files/c4c4f7f0-6a7c-4159-b97f-089a76580c38",
+    "capturedAt": "2026-12-20T04:23:52.802Z",
+    "contentHash": "6d93994fbf208e68056647566da396821cec8f9ce5e201c50ba3b0a930d61c09",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-investor-aug-2026-review-2026-12-19",
+    "sourceId": "ttwo-investor-aug-2026",
+    "sourceUrl": "https://ir.take2games.com/static-files/bb209a20-c845-4444-86ae-b5330f69dbeb",
+    "capturedAt": "2026-12-20T04:23:52.802Z",
+    "contentHash": "00b0d10f976434871023d1851a1fc9a5c105c5dbdad02dc78cafe74d28636403",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-investor-may-2026-review-2026-12-19",
+    "sourceId": "ttwo-investor-may-2026",
+    "sourceUrl": "https://ir.take2games.com/static-files/0e369b39-2afc-4a88-b917-7799cd6ac566",
+    "capturedAt": "2026-12-20T04:23:52.802Z",
+    "contentHash": "bb337dac3ae481296b610d94c2c6facbc8b6eeb66ddf3d20051ceb70765277d8",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-investor-feb-2026-review-2026-12-19",
     "sourceId": "ttwo-investor-feb-2026",
     "sourceUrl": "https://ir.take2games.com/static-files/98e1567f-07f8-4e07-9444-2cd954cabe57",
-    "capturedAt": "2026-04-29T18:32:59.126Z",
-    "contentHash": "76120c0c30934aafd6366299197a43fb556e13fbfd4bca073df47f6e163a3f44",
-    "extractionMethod": "http_fetch_hash_only",
+    "capturedAt": "2026-12-20T04:23:52.802Z",
+    "contentHash": "be2af4831938761dc7f8b531eacc9d54b07885f81c41403e6ace49ca2b2ae414",
+    "extractionMethod": "reviewed_record_hash",
     "reviewStatus": "approved",
-    "notes": "Fetched source and stored a content hash for auditability. Full source text is not stored in the repo."
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-investor-nov-2025-review-2026-12-19",
+    "sourceId": "ttwo-investor-nov-2025",
+    "sourceUrl": "https://ir.take2games.com/static-files/2b782ec8-e583-4f7b-a213-86f2d1dbce40",
+    "capturedAt": "2026-12-20T04:23:52.802Z",
+    "contentHash": "0c3039cb29a5f938deb43ce4673fa3a5fd6e8ba3f8f58681cd967ae4041c6458",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-investor-aug-2025-review-2026-12-19",
+    "sourceId": "ttwo-investor-aug-2025",
+    "sourceUrl": "https://ir.take2games.com/static-files/4caa8ce3-9cd2-45d5-b267-593e2391801f",
+    "capturedAt": "2026-12-20T04:23:52.802Z",
+    "contentHash": "b126e9c055b5e213851c868c5f0010b6f0198abf068513d5fe281745490d0e05",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-investor-may-2025-review-2026-12-19",
+    "sourceId": "ttwo-investor-may-2025",
+    "sourceUrl": "https://ir.take2games.com/static-files/e8841ad4-15c4-4572-b4c4-0df5548df6ba",
+    "capturedAt": "2026-12-20T04:23:52.802Z",
+    "contentHash": "fab7692704865071da26a9111f78f1a7bdd1ff848d3d893b00c818f181c09c3c",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-investor-feb-2025-review-2026-12-19",
+    "sourceId": "ttwo-investor-feb-2025",
+    "sourceUrl": "https://ir.take2games.com/static-files/3ae54582-44bf-4163-9024-4da314c31541",
+    "capturedAt": "2026-12-20T04:23:52.802Z",
+    "contentHash": "95634d14d0b998019310be7f039c6469c864501e391d7775ffa21a8b23d10e32",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-investor-nov-2024-review-2026-12-19",
+    "sourceId": "ttwo-investor-nov-2024",
+    "sourceUrl": "https://ir.take2games.com/static-files/0c0e2b58-bd8c-43f6-a844-c0041ff9c8dd",
+    "capturedAt": "2026-12-20T04:23:52.802Z",
+    "contentHash": "ec30f2f555e06a72c07510fa904ddd7121d70d847dd32980bbf437788b0e6fe3",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-investor-aug-2024-review-2026-12-19",
+    "sourceId": "ttwo-investor-aug-2024",
+    "sourceUrl": "https://ir.take2games.com/static-files/9eb38a0e-f871-4c59-8af2-c0c41ca99c07",
+    "capturedAt": "2026-12-20T04:23:52.802Z",
+    "contentHash": "974ab078c013bf52f765d7eea76bbce0c8573ee6b31cbeebfd934001ce184401",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-investor-may-2024-review-2026-12-19",
+    "sourceId": "ttwo-investor-may-2024",
+    "sourceUrl": "https://ir.take2games.com/static-files/75cef79f-3814-4a46-9748-53db35eda24a",
+    "capturedAt": "2026-12-20T04:23:52.802Z",
+    "contentHash": "4fb9fed5cf1bed82c7fa32207e90f12fd6f2b3d7ec1e3d5599fe361e2b115bb1",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-investor-feb-2024-review-2026-12-19",
+    "sourceId": "ttwo-investor-feb-2024",
+    "sourceUrl": "https://ir.take2games.com/static-files/f3fdf5c5-663b-4ac2-8924-d63dc410c60a",
+    "capturedAt": "2026-12-20T04:23:52.802Z",
+    "contentHash": "2ec2017ebf96c9fac180fae9ca2b852c7ad44afa6b45dae8691f618a7ede75ae",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-investor-nov-2023-review-2026-12-19",
+    "sourceId": "ttwo-investor-nov-2023",
+    "sourceUrl": "https://ir.take2games.com/static-files/08f13511-2824-4d6e-9571-c857636f7ca6",
+    "capturedAt": "2026-12-20T04:23:52.802Z",
+    "contentHash": "4a1f65cd8683770b1ab7074e57185ee67e0f7302a459b389a5015a1ba2517df4",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-investor-aug-2023-review-2026-12-19",
+    "sourceId": "ttwo-investor-aug-2023",
+    "sourceUrl": "https://ir.take2games.com/static-files/5b553a1c-0ba3-4395-9dbd-879800c09de3",
+    "capturedAt": "2026-12-20T04:23:52.802Z",
+    "contentHash": "5381af8b48de6434f7b0da4a9541f2295e02374e33a2ff6d9bcf025470aefc69",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-investor-may-2023-review-2026-12-19",
+    "sourceId": "ttwo-investor-may-2023",
+    "sourceUrl": "https://ir.take2games.com/static-files/f04c0f81-91d9-4792-a05f-c11d244c96c3",
+    "capturedAt": "2026-12-20T04:23:52.802Z",
+    "contentHash": "0ab5dea7ddbcc743847ce265c485acfca10fac64bec526e5c79032fd790a452f",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-investor-feb-2023-review-2026-12-19",
+    "sourceId": "ttwo-investor-feb-2023",
+    "sourceUrl": "https://ir.take2games.com/static-files/d3c256b7-f04c-4699-89f2-e04e224420e2",
+    "capturedAt": "2026-12-20T04:23:52.802Z",
+    "contentHash": "3bc2444d2faea3e0fb1c501a4e516be7764c2df101c5d441f42e51a3b53f951b",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-investor-nov-2022-review-2026-12-19",
+    "sourceId": "ttwo-investor-nov-2022",
+    "sourceUrl": "https://ir.take2games.com/static-files/f0f9ff64-0b90-4781-bd7c-76e016e03a1e",
+    "capturedAt": "2026-12-20T04:23:52.803Z",
+    "contentHash": "58257dabd2ee2f9c31837d4673184602d87dbb860b284698295cd57d578391c3",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-investor-aug-2022-review-2026-12-19",
+    "sourceId": "ttwo-investor-aug-2022",
+    "sourceUrl": "https://ir.take2games.com/static-files/79bc5b0a-2091-483f-9ac5-aa4cab0a1cac",
+    "capturedAt": "2026-12-20T04:23:52.803Z",
+    "contentHash": "c7bbcea4adfc3af0d034226c8f60a2b49b93c1c1fe0550fa0a959ae7c9ed2f4b",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-investor-may-2022-review-2026-12-19",
+    "sourceId": "ttwo-investor-may-2022",
+    "sourceUrl": "https://ir.take2games.com/static-files/99aa6172-76d8-4057-a14d-d17287e060f8",
+    "capturedAt": "2026-12-20T04:23:52.803Z",
+    "contentHash": "5dd07257feef4efa1c4aea3a4d164ec456d6ab97d1799f2c57f5e8cd4cc4e73c",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-investor-feb-2022-review-2026-12-19",
+    "sourceId": "ttwo-investor-feb-2022",
+    "sourceUrl": "https://ir.take2games.com/static-files/76f4bbac-7caf-4a5c-978c-26947aa09610",
+    "capturedAt": "2026-12-20T04:23:52.803Z",
+    "contentHash": "e8de1cbdc0ad8f19edf728f0899261f41e477f3acaabb50e8922a369e85fe736",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-investor-nov-2021-review-2026-12-19",
+    "sourceId": "ttwo-investor-nov-2021",
+    "sourceUrl": "https://ir.take2games.com/static-files/4c78aa17-9d91-4405-9efc-428b3b665c06",
+    "capturedAt": "2026-12-20T04:23:52.803Z",
+    "contentHash": "984193905b03ff16d7329c4091109dab7603f8b943f139bb126bbea5feafb894",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-investor-aug-2021-review-2026-12-19",
+    "sourceId": "ttwo-investor-aug-2021",
+    "sourceUrl": "https://ir.take2games.com/static-files/557a2e9d-18dd-47bf-a1cd-7a82903ff967",
+    "capturedAt": "2026-12-20T04:23:52.803Z",
+    "contentHash": "984af5c0eac3c37ea1b82c5ec01e6bbddee8adbc264f0e13fa64e94cf1c9d84d",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-investor-may-2021-review-2026-12-19",
+    "sourceId": "ttwo-investor-may-2021",
+    "sourceUrl": "https://ir.take2games.com/static-files/38406a48-86bf-46c8-b736-828d8e95b968",
+    "capturedAt": "2026-12-20T04:23:52.803Z",
+    "contentHash": "69942989120615145cc6e5831e7553599e30210055fd88399519e2366e52b596",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-2020-08-03-review-2026-12-19",
+    "sourceId": "ttwo-2020-08-03",
+    "sourceUrl": "https://www.sec.gov/Archives/edgar/data/946581/000162828020011493/ttwo-20200630.htm",
+    "capturedAt": "2026-12-20T04:23:52.803Z",
+    "contentHash": "2e7cd9f4bf26007281918eeb9bdffa0286759556d3087c6aaa7af1e83a642249",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-2019-08-05-review-2026-12-19",
+    "sourceId": "ttwo-2019-08-05",
+    "sourceUrl": "https://www.sec.gov/Archives/edgar/data/946581/000162828019010011/ttwo10q063019.htm",
+    "capturedAt": "2026-12-20T04:23:52.803Z",
+    "contentHash": "51086314dbf18d6800de6b9d70fe4442ba32e5e2afe60d18ec1b5a05886e8132",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-2018-11-07-review-2026-12-19",
+    "sourceId": "ttwo-2018-11-07",
+    "sourceUrl": "https://www.sec.gov/Archives/edgar/data/946581/000162828018013920/ttwo10q09302018.htm",
+    "capturedAt": "2026-12-20T04:23:52.803Z",
+    "contentHash": "69cc1323839b959f4962ad07efeeb74e9dd2e1295ae9cbe679c5251f567bb568",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-2018-11-07-results-review-2026-12-19",
+    "sourceId": "ttwo-2018-11-07-results",
+    "sourceUrl": "https://www.sec.gov/Archives/edgar/data/946581/000110465918066661/a18-39670_1ex99d1.htm",
+    "capturedAt": "2026-12-20T04:23:52.803Z",
+    "contentHash": "58c3063cef2b000d5b88b45553531be78aec01f1795e9c2d650748077e701604",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-2017-11-07-review-2026-12-19",
+    "sourceId": "ttwo-2017-11-07",
+    "sourceUrl": "https://www.sec.gov/Archives/edgar/data/946581/000110465917066643/a17-26073_1ex99d1.htm",
+    "capturedAt": "2026-12-20T04:23:52.803Z",
+    "contentHash": "e17970ac82af7251c4616329bd79b9ab4400f715fe56ab0d3578a3812e274993",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-2017-08-16-review-2026-12-19",
+    "sourceId": "ttwo-2017-08-16",
+    "sourceUrl": "https://ir.take2games.com/static-files/17730a89-6e6b-4f53-9ba5-ee2296b32340#page=8",
+    "capturedAt": "2026-12-20T04:23:52.803Z",
+    "contentHash": "92b9c8ad54d9e8d35e2ebb2acb6ad36363cee84f37df0a5f2a598b69ad32d55d",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-2016-09-06-review-2026-12-19",
+    "sourceId": "ttwo-2016-09-06",
+    "sourceUrl": "https://ir.take2games.com/static-files/913848eb-64a5-44c2-bf3c-742b21912967#page=7",
+    "capturedAt": "2026-12-20T04:23:52.803Z",
+    "contentHash": "8b514b9ec569f8fe0f5c8c1615ae5bce69d2fb348f68e03f1177248322529521",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-2015-05-18-review-2026-12-19",
+    "sourceId": "ttwo-2015-05-18",
+    "sourceUrl": "https://www.sec.gov/Archives/edgar/data/946581/000110465915039036/a15-12207_1ex99d1.htm",
+    "capturedAt": "2026-12-20T04:23:52.803Z",
+    "contentHash": "d3a6f2da8ddf250474223e43b2fd0ef78c32631d9442180e7816ddbbf6b39715",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-2014-05-13-review-2026-12-19",
+    "sourceId": "ttwo-2014-05-13",
+    "sourceUrl": "https://ir.take2games.com/static-files/17d82a17-18ee-4282-967b-4cc55d9c4a50#page=2",
+    "capturedAt": "2026-12-20T04:23:52.803Z",
+    "contentHash": "eb37da862bb2d0268083499952ed90ae7f8d090eb1a05d23f31c617ad47f4c80",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-2014-02-03-review-2026-12-19",
+    "sourceId": "ttwo-2014-02-03",
+    "sourceUrl": "https://ir.take2games.com/static-files/0d591eaa-78bd-4d2c-b7d6-aedb155fb668#page=3",
+    "capturedAt": "2026-12-20T04:23:52.803Z",
+    "contentHash": "abfd9d9a9fdd77ea7ddb466ab68f461a330c7093646f4c90fa121f387e729847",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-2013-10-29-review-2026-12-19",
+    "sourceId": "ttwo-2013-10-29",
+    "sourceUrl": "https://ir.take2games.com/node/16241/pdf#page=1",
+    "capturedAt": "2026-12-20T04:23:52.803Z",
+    "contentHash": "697de189d913a035d323d27af70615ee98d633acef4668b09714d5ee69a56ac2",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-2013-05-30-review-2026-12-19",
+    "sourceId": "ttwo-2013-05-30",
+    "sourceUrl": "https://ir.take2games.com/static-files/18085a11-9e49-493e-8549-3debc5568882#page=11",
+    "capturedAt": "2026-12-20T04:23:52.803Z",
+    "contentHash": "f95b119c5c76ee70a882150da6325647fb81d54c0af48dd8d2e300a778950091",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-2012-07-31-review-2026-12-19",
+    "sourceId": "ttwo-2012-07-31",
+    "sourceUrl": "https://ir.take2games.com/static-files/8e408869-707e-4152-95f7-1504850fe316#page=3",
+    "capturedAt": "2026-12-20T04:23:52.803Z",
+    "contentHash": "bd82f3ddb5b39816edddccdf5273e0a7ccef759636b29ca6de199a0660749448",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-2012-02-02-review-2026-12-19",
+    "sourceId": "ttwo-2012-02-02",
+    "sourceUrl": "https://ir.take2games.com/static-files/f8662c21-fe8a-4386-b30c-3f95739da5dd#page=4",
+    "capturedAt": "2026-12-20T04:23:52.803Z",
+    "contentHash": "349764f8e3065bafaa1d9a9cb6c24583b030fde1452f4cc99f24fcf1d74147f1",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
+  },
+  {
+    "id": "ttwo-2004-10-25-review-2026-12-19",
+    "sourceId": "ttwo-2004-10-25",
+    "sourceUrl": "https://ir.take2games.com/static-files/0ecdda36-46b7-48bb-8bac-3a67811ef473#page=1",
+    "capturedAt": "2026-12-20T04:23:52.803Z",
+    "contentHash": "d6dff84700801c8c133eda4ff4a1ca5dbb7999f3e81c2b73b5dadda697626197",
+    "extractionMethod": "reviewed_record_hash",
+    "reviewStatus": "approved",
+    "notes": "Reviewed against the linked publication. Hash covers the local citation and associated observations only."
   },
   {
     "id": "ttwo-q3-2026-release-2026-04-29",
@@ -60,11 +470,11 @@
     "notes": "Fetched source and stored a content hash for auditability. Full source text is not stored in the repo."
   },
   {
-    "id": "manual-model-v1-2026-04-29",
+    "id": "manual-model-v1-2026-12-20",
     "sourceId": "manual-model-v1",
-    "sourceUrl": "https://example.com/manual-model-v1",
-    "capturedAt": "2026-04-29T18:32:59.175Z",
-    "contentHash": "049a2c4736d8ff1d52df238ac1ae76021a9cc90b8d6e2f596375a68926ea67dc",
+    "sourceUrl": "/methodology",
+    "capturedAt": "2026-12-20T04:23:52.804Z",
+    "contentHash": "8120e2f47d3ba3ab154830fe3dc353ce4ae5361696406fa971c4bfffdf2685cc",
     "extractionMethod": "internal_model_hash",
     "reviewStatus": "approved",
     "notes": "Internal modeling source is hashed from the local methodology notes and model version."

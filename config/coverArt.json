@@ -1,0 +1,222 @@
+{
+  "gta_1": {
+    "path": "/images/covers/gta-1.webp",
+    "source": "https://github.com/libretro-thumbnails/Sony_-_PlayStation/blob/master/Named_Boxarts/Grand%20Theft%20Auto%20(USA).png"
+  },
+  "gta_london_1969": {
+    "path": "/images/covers/gta-london-1969.webp",
+    "source": "https://github.com/libretro-thumbnails/Sony_-_PlayStation/blob/master/Named_Boxarts/Grand%20Theft%20Auto%20-%20Mission%20Pack%20%231%20-%20London%201969%20(USA).png"
+  },
+  "gta_london_1961": {
+    "path": "/images/covers/gta-london-1961.webp",
+    "source": "https://github.com/abinashspace/gta-hub/blob/main/docs/assets/img/cover/gta-london-1961/cover.jpg"
+  },
+  "monster_truck_madness_64": {
+    "path": "/images/covers/monster-truck-madness-64.webp",
+    "source": "https://github.com/libretro-thumbnails/Nintendo_-_Nintendo_64/blob/master/Named_Boxarts/Monster%20Truck%20Madness%2064%20(USA).png"
+  },
+  "gta_2": {
+    "path": "/images/covers/gta-2.webp",
+    "source": "https://github.com/libretro-thumbnails/Sony_-_PlayStation/blob/master/Named_Boxarts/Grand%20Theft%20Auto%202%20(USA).png"
+  },
+  "earthworm_jim_3d": {
+    "path": "/images/covers/earthworm-jim-3d.webp",
+    "source": "https://github.com/libretro-thumbnails/Nintendo_-_Nintendo_64/blob/master/Named_Boxarts/Earthworm%20Jim%203D%20(USA).png"
+  },
+  "thrasher_skate_and_destroy": {
+    "path": "/images/covers/thrasher-skate-and-destroy.webp",
+    "source": "https://github.com/libretro-thumbnails/Sony_-_PlayStation/blob/master/Named_Boxarts/Thrasher%20-%20Skate%20and%20Destroy%20(USA).png"
+  },
+  "evel_knievel": {
+    "path": "/images/covers/evel-knievel.webp",
+    "source": "https://github.com/libretro-thumbnails/Nintendo_-_Game_Boy_Color/blob/master/Named_Boxarts/Evel%20Knievel%20(USA)%20(GB%20Compatible).png"
+  },
+  "wild_metal": {
+    "path": "/images/covers/wild-metal.webp",
+    "source": "https://github.com/libretro-thumbnails/Sega_-_Dreamcast/blob/master/Named_Boxarts/Wild%20Metal%20(USA)%20(En,Fr,De,Es,It,Pt).png"
+  },
+  "austin_powers_oh_behave": {
+    "path": "/images/covers/austin-powers-oh-behave.webp",
+    "source": "https://github.com/libretro-thumbnails/Nintendo_-_Game_Boy_Color/blob/master/Named_Boxarts/Austin%20Powers%20-%20Oh,%20Behave!%20(USA).png"
+  },
+  "austin_powers_underground_lair": {
+    "path": "/images/covers/austin-powers-underground-lair.webp",
+    "source": "https://github.com/libretro-thumbnails/Nintendo_-_Game_Boy_Color/blob/master/Named_Boxarts/Austin%20Powers%20-%20Welcome%20to%20my%20Underground%20Lair!%20(USA).png"
+  },
+  "midnight_club_street_racing": {
+    "path": "/images/covers/midnight-club-street-racing.webp",
+    "source": "https://github.com/libretro-thumbnails/Sony_-_PlayStation_2/blob/master/Named_Boxarts/Midnight%20Club%20-%20Street%20Racing%20(USA).png"
+  },
+  "smugglers_run": {
+    "path": "/images/covers/smugglers-run.webp",
+    "source": "https://github.com/libretro-thumbnails/Sony_-_PlayStation_2/blob/master/Named_Boxarts/Smuggler's%20Run%20(USA).png"
+  },
+  "surfing_h3o": {
+    "path": "/images/covers/surfing-h3o.webp",
+    "source": "https://github.com/libretro-thumbnails/Sony_-_PlayStation_2/blob/master/Named_Boxarts/Surfing%20H3O%20(USA).png"
+  },
+  "oni": {
+    "path": "/images/covers/oni.webp",
+    "source": "https://github.com/libretro-thumbnails/Sony_-_PlayStation_2/blob/master/Named_Boxarts/Oni%20(USA).png"
+  },
+  "you_dont_know_jack": {
+    "path": "/images/covers/you-dont-know-jack.webp",
+    "source": "https://github.com/libretro-thumbnails/Sony_-_PlayStation/blob/master/Named_Boxarts/You%20Don't%20Know%20Jack%20(USA)%20(Disc%201).png"
+  },
+  "gta_iii": {
+    "path": "/images/covers/gta-iii.webp",
+    "source": "https://github.com/libretro-thumbnails/Sony_-_PlayStation_2/blob/master/Named_Boxarts/Grand%20Theft%20Auto%20III%20(USA).png"
+  },
+  "smugglers_run_2": {
+    "path": "/images/covers/smugglers-run-2.webp",
+    "source": "https://github.com/libretro-thumbnails/Sony_-_PlayStation_2/blob/master/Named_Boxarts/Smuggler's%20Run%202%20-%20Hostile%20Territory%20(USA).png"
+  },
+  "max_payne": {
+    "path": "/images/covers/max-payne.webp",
+    "source": "https://github.com/libretro-thumbnails/Sony_-_PlayStation_2/blob/master/Named_Boxarts/Max%20Payne%20(USA).png"
+  },
+  "state_of_emergency": {
+    "path": "/images/covers/state-of-emergency.webp",
+    "source": "https://github.com/libretro-thumbnails/Sony_-_PlayStation_2/blob/master/Named_Boxarts/State%20of%20Emergency%20(USA).png"
+  },
+  "the_italian_job": {
+    "path": "/images/covers/the-italian-job.webp",
+    "source": "https://github.com/libretro-thumbnails/Sony_-_PlayStation/blob/master/Named_Boxarts/Italian%20Job,%20The%20(USA).png"
+  },
+  "smugglers_run_warzones": {
+    "path": "/images/covers/smugglers-run-warzones.webp",
+    "source": "https://github.com/libretro-thumbnails/Nintendo_-_GameCube/blob/master/Named_Boxarts/Smuggler's%20Run%20-%20Warzones%20(USA).png"
+  },
+  "vice_city": {
+    "path": "/images/covers/vice-city.jpg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/thumb/c/ce/Vice-city-cover.jpg/250px-Vice-city-cover.jpg"
+  },
+  "midnight_club_ii": {
+    "path": "/images/covers/midnight-club-ii.webp",
+    "source": "https://github.com/libretro-thumbnails/Sony_-_PlayStation_2/blob/master/Named_Boxarts/Midnight%20Club%20II%20(USA).png"
+  },
+  "max_payne_2": {
+    "path": "/images/covers/max-payne-2.webp",
+    "source": "https://github.com/libretro-thumbnails/Sony_-_PlayStation_2/blob/master/Named_Boxarts/Max%20Payne%202%20-%20The%20Fall%20of%20Max%20Payne%20(USA).png"
+  },
+  "manhunt": {
+    "path": "/images/covers/manhunt.webp",
+    "source": "https://github.com/libretro-thumbnails/Sony_-_PlayStation_2/blob/master/Named_Boxarts/Manhunt%20(USA).png"
+  },
+  "red_dead_revolver": {
+    "path": "/images/covers/red-dead-revolver.webp",
+    "source": "https://github.com/libretro-thumbnails/Sony_-_PlayStation_2/blob/master/Named_Boxarts/Red%20Dead%20Revolver%20(USA).png"
+  },
+  "gta_advance": {
+    "path": "/images/covers/gta-advance.webp",
+    "source": "https://github.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/blob/master/Named_Boxarts/Grand%20Theft%20Auto%20Advance%20(USA).png"
+  },
+  "san_andreas": {
+    "path": "/images/covers/san-andreas.jpg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/thumb/c/c4/GTASABOX.jpg/250px-GTASABOX.jpg"
+  },
+  "midnight_club_3": {
+    "path": "/images/covers/midnight-club-3.jpg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/thumb/6/69/Midnight_Club_3_-_DUB_Edition_Coverart.jpg/250px-Midnight_Club_3_-_DUB_Edition_Coverart.jpg"
+  },
+  "the_warriors": {
+    "path": "/images/covers/the-warriors.webp",
+    "source": "https://github.com/libretro-thumbnails/Sony_-_PlayStation_2/blob/master/Named_Boxarts/Warriors,%20The%20(USA)%20(En,Fr,De,Es,It).png"
+  },
+  "liberty_city_stories": {
+    "path": "/images/covers/liberty-city-stories.webp",
+    "source": "https://github.com/libretro-thumbnails/Sony_-_PlayStation_2/blob/master/Named_Boxarts/Grand%20Theft%20Auto%20-%20Liberty%20City%20Stories%20(USA).png"
+  },
+  "midnight_club_3_remix": {
+    "path": "/images/covers/midnight-club-3-remix.webp",
+    "source": "https://github.com/xlenore/ps2-covers/blob/main/covers/default/SLUS-21355.jpg"
+  },
+  "table_tennis": {
+    "path": "/images/covers/table-tennis.webp",
+    "source": "https://github.com/libretro-thumbnails/Nintendo_-_Wii/blob/master/Named_Boxarts/Rockstar%20Games%20Presents%20Table%20Tennis%20(USA).png"
+  },
+  "bully": {
+    "path": "/images/covers/bully.jpg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/thumb/6/63/Bully_frontcover.jpg/250px-Bully_frontcover.jpg"
+  },
+  "vice_city_stories": {
+    "path": "/images/covers/vice-city-stories.webp",
+    "source": "https://github.com/libretro-thumbnails/Sony_-_PlayStation_2/blob/master/Named_Boxarts/Grand%20Theft%20Auto%20-%20Vice%20City%20Stories%20(USA).png"
+  },
+  "manhunt_2": {
+    "path": "/images/covers/manhunt-2.webp",
+    "source": "https://github.com/libretro-thumbnails/Sony_-_PlayStation_2/blob/master/Named_Boxarts/Manhunt%202%20(USA).png"
+  },
+  "bully_scholarship_edition": {
+    "path": "/images/covers/bully-scholarship-edition.webp",
+    "source": "https://github.com/HarshitMaan/vgs-covers-nintendo/blob/main/art/wii/b/bully-scholarship-edition--c9c36793/front.ntsc-u.std.v1.3cb6e4ae.jpg"
+  },
+  "gta_iv": {
+    "path": "/images/covers/gta-iv.jpg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/thumb/b/b7/Grand_Theft_Auto_IV_cover.jpg/250px-Grand_Theft_Auto_IV_cover.jpg"
+  },
+  "midnight_club_los_angeles": {
+    "path": "/images/covers/midnight-club-los-angeles.webp",
+    "source": "https://github.com/HarshitMaan/vgs-covers-playstation-other/blob/main/art/ps3/m/midnight-club-los-angeles--958b072c/front.ntsc-u.std.v1.b2b2fde7.jpg"
+  },
+  "lost_and_damned": {
+    "path": "/images/covers/lost-and-damned.webp",
+    "source": "https://github.com/emmanz1995/rockstar-social-club-clone/blob/master/public/assets/gtaiv_tlad.jpg"
+  },
+  "chinatown_wars": {
+    "path": "/images/covers/chinatown-wars.webp",
+    "source": "https://github.com/libretro-thumbnails/Sony_-_PlayStation_Portable/blob/master/Named_Boxarts/Grand%20Theft%20Auto%20-%20Chinatown%20Wars%20(USA).png"
+  },
+  "beaterator": {
+    "path": "/images/covers/beaterator.webp",
+    "source": "https://github.com/HarshitMaan/vgs-covers-playstation-other/blob/main/art/psp/b/beaterator--cbede749/front.ntsc-u.std.v1.5e654750.jpg"
+  },
+  "ballad_of_gay_tony": {
+    "path": "/images/covers/ballad-of-gay-tony.webp",
+    "source": "https://github.com/emmanz1995/rockstar-social-club-clone/blob/master/public/assets/gtaiv_tbogt.jpg"
+  },
+  "red_dead_redemption": {
+    "path": "/images/covers/rdr.jpg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/a/a7/Red_Dead_Redemption.jpg"
+  },
+  "undead_nightmare": {
+    "path": "/images/covers/undead-nightmare.webp",
+    "source": "https://github.com/SvenGDK/PSMT-Covers/blob/main/PS3/BLUS30711.JPG"
+  },
+  "la_noire": {
+    "path": "/images/covers/la-noire.jpg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/3/3c/LA-Noire-Box-Art.jpg"
+  },
+  "max_payne_3": {
+    "path": "/images/covers/max-payne-3.jpg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/2/21/Max_Payne_3_Cover.jpg"
+  },
+  "gta_v": {
+    "path": "/images/covers/gta-v.png",
+    "source": "https://upload.wikimedia.org/wikipedia/en/thumb/a/a5/Grand_Theft_Auto_V.png/250px-Grand_Theft_Auto_V.png"
+  },
+  "gta_online": {
+    "path": "/images/covers/gta-online.webp",
+    "source": "https://github.com/lorenzzofiore/Countdown/blob/4e0c4bdace6974c31f1b5ddf7873d75b2667eb83/public/images/gta-online.webp"
+  },
+  "bully_anniversary": {
+    "path": "/images/covers/bully-anniversary.webp",
+    "source": "https://github.com/Jinu-Vijayan/rockstar-games-site-clone/blob/main/divyanshu/download/Images/Apps/bully.png"
+  },
+  "la_noire_vr_case_files": {
+    "path": "/images/covers/la-noire-vr-case-files.webp",
+    "source": "https://github.com/Julibe/Games-Grid-Library/blob/main/Action/La%20Noire%20The%20Vr%20Case%20Files/poster.jpg"
+  },
+  "red_dead_redemption_2": {
+    "path": "/images/covers/rdr2.jpg",
+    "source": "https://upload.wikimedia.org/wikipedia/en/4/44/Red_Dead_Redemption_II.jpg"
+  },
+  "red_dead_online": {
+    "path": "/images/covers/red-dead-online.webp",
+    "source": "https://github.com/lorenzzofiore/Countdown/blob/4e0c4bdace6974c31f1b5ddf7873d75b2667eb83/public/images/reddeadonline.webp"
+  },
+  "gta_vi": {
+    "path": "/images/covers/gta-vi.webp",
+    "source": "https://github.com/cedsaill3/Launcher5-covers/blob/main/c/10000730.jpg"
+  }
+}

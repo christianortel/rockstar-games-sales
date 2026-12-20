@@ -5,7 +5,7 @@ import { SqlLabClient } from "@/components/data-lab/sql-lab-client";
 export const metadata: Metadata = {
   title: "Data Lab",
   description:
-    "Query the local Rockstar sales seed and derived fact tables directly when you want the raw rows behind the UI."
+    "Compare GTA launches, explore sales milestones and export Rockstar data as CSV. Run SQL queries in your browser."
 };
 
 export default function DataLabPage() {

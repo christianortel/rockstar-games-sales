@@ -18,7 +18,7 @@ const screenshotTargets = [
     viewport: { width: 1440, height: 1200 }
   },
   {
-    path: "/compare?games=gta_v,red_dead_redemption_2",
+    path: "/compare?games=gta_vi,gta_v",
     fileName: "readme-compare.png",
     viewport: { width: 1440, height: 1050 }
   },

@@ -428,6 +428,8 @@ async function main() {
   const seeds = Number.isFinite(limit) && limit ? catalogSeeds.slice(0, limit) : catalogSeeds;
 
   for (const seed of seeds) {
+    // Preserve launch records sourced from Rockstar's own announcements.
+    if (existingEnrichment[seed.id]?.sourceName === "Rockstar Games") continue;
     const result = await enrichGame(seed.id, seed.title);
 
     if (result) {

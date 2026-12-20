@@ -13,5 +13,21 @@
       "Next official refresh checkpoint: Take-Two Q4 and fiscal year 2026 results on 2026-05-21.",
       "This run stores hashes and review status for source auditability; it does not store copyrighted source bodies."
     ]
+  },
+  {
+    "id": "review-2026-12-19",
+    "startedAt": "2026-12-20T04:23:52.799Z",
+    "completedAt": "2026-12-20T04:23:52.804Z",
+    "status": "warning",
+    "sourceCount": 48,
+    "officialEventCount": 121,
+    "enrichmentCount": 55,
+    "modelVersion": "blend-model-v1.3.0",
+    "notes": [
+      "Official baseline: Rockstar GTA VI launch metrics published November 20, 2026 (2026-11-19).",
+      "Internal review by 2027-02-01. Take-Two Q3 FY2027 results date: Unannounced.",
+      "Reviewed records dated 2026-12-19. Older snapshots retained for unchanged references.",
+      "This run stores hashes and review status for source auditability; it does not store copyrighted source bodies."
+    ]
   }
 ]
