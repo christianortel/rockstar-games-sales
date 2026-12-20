@@ -32,6 +32,17 @@ Three figures tell different parts of the GTA VI launch story.
 - **Online** — Follow GTA Online and GTA+ updates. Try a hypothetical GTA VI multiplayer scenario by changing how many people play, how many pay and what they spend. The sources reviewed give no confirmed multiplayer launch date.
 - **[Data Lab](./docs/screenshots/readme-data-lab.png)** — Run a single read-only `SELECT` in a browser worker with AlaSQL. Start with one of six examples, inspect the 11 tables or export results as CSV.
 
+<details>
+<summary>Preview the comparison, dashboard and SQL workspace</summary>
+
+![GTA VI and GTA V opening sales compared](./docs/screenshots/readme-compare.png)
+
+![Sales dashboard source records](./docs/screenshots/readme-dashboard-sources.png)
+
+![Opening day SQL query and results](./docs/screenshots/readme-data-lab.png)
+
+</details>
+
 ### Cover artwork
 
 Every release has its own local image, including digital-only titles and special editions. [The cover index](./config/coverArt.json) maps each game to a file and source. Credits include the Libretro thumbnail archives, LaunchBox Games Database contributors, Rockstar store artwork and the cover collections linked in the index. Artwork belongs to the respective rights holders. Keep each front uncropped and add a matching index entry when adding a new release.
@@ -46,6 +57,20 @@ npm run dev
 ```
 
 Open [localhost:3000](http://localhost:3000). For production mode, stop the development server, run `npm run build`, then `npm start`. The [production runbook](./docs/PRODUCTION_RUNBOOK.md) covers optional PostgreSQL setup with Drizzle and Supabase.
+
+## Production Readiness
+
+For a database-backed release, set `DATABASE_URL` in the hosting environment or an untracked `.env.local`. Confirm the target database and review the schema changes before applying them. Follow the [production runbook](./docs/PRODUCTION_RUNBOOK.md) for the migration and import.
+
+| Step | Command |
+| --- | --- |
+| Check that previewing a metadata refresh preserves the source data | `npm run audit:enrichment-dry-run` |
+| Check readiness from a local checkout without a database | `npm run audit:strict-blocker` |
+| Apply the reviewed schema to the selected database | `npm run db:push` |
+| Import the approved records | `npm run db:import` |
+| Check the imported database | `npm run db:smoke` |
+| Require production configuration | `npm run audit:readiness:strict` |
+| Run release checks with strict readiness enabled | `npm run release:verify:strict` |
 
 ## Refresh the data
 
