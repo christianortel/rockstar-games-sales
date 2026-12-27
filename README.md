@@ -1,14 +1,34 @@
 # Rockstar Sales Universe
 
-How much did players spend on GTA VI on launch day? How did GTA V and Red Dead Redemption 2 compare over their first three days? This independent fan project lets you compare Rockstar releases and trace each launch figure back to its source.
+Compare game launches, follow publisher milestones and query the data behind the charts. This independent fan project separates spending at retail, copies sold to players and shipments to retailers.
 
 **December 19, 2026 snapshot** · 55 catalog entries · 121 publisher milestones · 33 launch records across 10 games
 
-![Rockstar Sales Universe home](./docs/screenshots/readme-homepage-hero.png)
+[Run locally](#run-locally) · [Reproduce the comparison](#reproduce-the-comparison) · [Browse the screenshots](#explore-the-app) · [How to read the figures](#reading-the-numbers)
+
+![GTA VI and GTA V compared on opening-day retail spending, including source links and exclusions](./docs/screenshots/readme-compare.png)
+
+## Reproduce the comparison
+
+1. [Start the app](#run-locally) and open [GTA VI vs V](http://localhost:3000/compare?games=gta_vi,gta_v). Under **Day one**, follow the source beneath each figure. The GTA V report excludes Brazil and Japan, where the game launched later.
+2. Switch to **GTA V vs RDR2** and select **First 3 days**. Both records cover the same window. Each total already includes the opening day.
+3. In [Data Lab](http://localhost:3000/data-lab), run **Opening day**. This [built-in query](./lib/data/sql-lab.ts) adds GTA IV to the comparison and preserves each source’s qualifier.
+
+```sql
+SELECT title, value_m AS usd_m,
+       qualifier, [year]
+FROM launch_records
+WHERE metric = 'retail_usd'
+  AND [window] = 'day_one'
+  AND territory = 'Worldwide'
+ORDER BY value_m DESC
+```
+
+The [launch records](./data/normalized/launch-records.ts) return three rows in nominal millions of U.S. dollars. The qualifier matters. The GTA V row reads “over” and GTA IV reads “about.” Sorting by the recorded figure leaves those distinctions in place.
 
 ## Reading the numbers
 
-Three figures tell different parts of the GTA VI launch story.
+The snapshot records three different measures for GTA VI. Each refers to a distinct time window or population.
 
 | Figure | What it measures | Source |
 | --- | --- | --- |
@@ -24,7 +44,9 @@ Three figures tell different parts of the GTA VI launch story.
 
 ## Explore the app
 
-- **Home** - Swipe through four game spotlights, open a figure to check its source, or try the five-star trivia challenge. Every answer links to the underlying launch record.
+![Home page with the featured game and the catalog navigation](./docs/screenshots/readme-homepage-hero.png)
+
+- **Home** — Swipe through four game spotlights, open a figure to check its source, or try the five-star trivia challenge. Every answer links to the underlying launch record.
 - **Games** — Press `/` to search by title, series or character. Browse the release timeline and save favorites in this browser.
 - **[Compare](./docs/screenshots/readme-compare.png)** — Choose two to four games. Try GTA IV, V and VI for opening-day retail sales, then switch to GTA V and RDR2 for their first three days. Copy a link to the matchup.
 - **Records** — Follow title and franchise milestones. Filter the source archive by game, market or measure and expand a row to open the original report.
@@ -33,13 +55,11 @@ Three figures tell different parts of the GTA VI launch story.
 - **[Data Lab](./docs/screenshots/readme-data-lab.png)** — Run a single read-only `SELECT` in a browser worker with AlaSQL. Start with one of six examples, inspect the 11 tables or export results as CSV.
 
 <details>
-<summary>Preview the comparison, dashboard and SQL workspace</summary>
+<summary>View dashboard sources and the SQL workspace</summary>
 
-![GTA VI and GTA V opening sales compared](./docs/screenshots/readme-compare.png)
+![Dashboard with the Sources tab selected](./docs/screenshots/readme-dashboard-sources.png)
 
-![Sales dashboard source records](./docs/screenshots/readme-dashboard-sources.png)
-
-![Opening day SQL query and results](./docs/screenshots/readme-data-lab.png)
+![Data Lab with the Opening day query and results](./docs/screenshots/readme-data-lab.png)
 
 </details>
 
