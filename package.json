@@ -34,7 +34,7 @@
     "data:fetch": "node --no-warnings --loader ./scripts/alias-loader.mjs scripts/fetch-metadata.ts"
   },
   "dependencies": {
-    "alasql": "^4.17.0",
+    "alasql": "4.17.0",
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.2",
     "framer-motion": "^12.9.2",
