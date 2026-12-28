@@ -25,6 +25,9 @@ jobs:
         run: |
           mkdir lock-review
           cd lock-review
+          npm view alasql version optionalDependencies
+          npm view metro version dependencies.image-size
+          npm view image-size version
           cp "$GITHUB_WORKSPACE/package-lock.json" .
           cat > package.json <<'PACKAGE'
           {
@@ -100,9 +103,15 @@ jobs:
           }
           PACKAGE
           npm install --ignore-scripts --package-lock-only --no-fund
+          npm update alasql react-native metro --package-lock-only --ignore-scripts --no-fund
           status=0
           npm audit fix --package-lock-only --ignore-scripts --no-fund || status=$?
           node -e 'for (const [name, meta] of Object.entries(require("./package-lock.json").packages)) console.log("LOCK-ENTRY", JSON.stringify([name, meta]))'
+          for deck in c4c4f7f0-6a7c-4159-b97f-089a76580c38 bb209a20-c845-4444-86ae-b5330f69dbeb; do
+            curl -fsSL --max-time 20 "https://ir.take2games.com/static-files/$deck" -o "$deck.pdf"
+            sha256sum "$deck.pdf"
+            pdftotext -f 11 -l 12 "$deck.pdf" - | grep -Ei '(230|235|480|475|116|118|87|89) ?(million|M)'
+          done
           exit "$status"
 
       - name: Install dependencies
