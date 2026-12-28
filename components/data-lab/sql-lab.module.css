@@ -60,7 +60,8 @@
 .bar { align-items: center; min-height: 58px; padding: 9px 18px; border-bottom: 1px solid var(--line); }
 .bar h2 { font: 650 16px/1.4 var(--font-body); text-transform: none; letter-spacing: -.015em; }
 .bar h2 span { font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--subtle); margin-left: 3px; }
-.lab .toggle { display: none; color: #ddd; font-size: 13px; }
+.shortcuts { display: none; }
+.lab .toggle { color: #ddd; font-size: 13px; }
 .search {
   margin: 14px;
   color: var(--subtle);
@@ -148,10 +149,26 @@
   line-height: 1.5;
 }
 .hint kbd { white-space: nowrap; font-size: 12px; }
-.grid { overflow: auto; overscroll-behavior-inline: contain; scrollbar-color: #44444a transparent; scrollbar-width: thin; }
+.grid {
+  max-height: min(58svh, 640px);
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-color: #686872 transparent;
+  scrollbar-width: thin;
+  background:
+    linear-gradient(to right, var(--panel) 50%, transparent) left center / 36px 100% no-repeat local,
+    linear-gradient(to left, var(--panel) 50%, transparent) right center / 36px 100% no-repeat local,
+    linear-gradient(to right, #0009, transparent) left center / 16px 100% no-repeat scroll,
+    linear-gradient(to left, #0009, transparent) right center / 16px 100% no-repeat scroll;
+}
 .grid table { width: 100%; font-size: 14px; border-collapse: collapse; }
 .grid th, .grid td { text-align: left; padding: 13px 18px; border-bottom: 1px solid var(--line); }
-.grid th { color: #bfbfc7; font: 13px/1.4 var(--mono); background: #101013; white-space: nowrap; }
+.grid th { position: sticky; top: 0; z-index: 1; color: #bfbfc7; font: 13px/1.4 var(--mono); background: #101013; white-space: nowrap; }
+.grid th button { width: 100%; gap: 5px; padding-block: 12px; }
+.grid th.numeric button { justify-content: flex-end; }
+.grid th button svg { color: #93949c; }
+.grid th button:hover, .grid th[aria-sort], .grid th[aria-sort] svg { color: var(--gold); }
+.grid table th { padding-block: 0; }
 .grid td { min-width: max-content; color: #dedee2; white-space: nowrap; }
 .grid td:first-child { font-weight: 550; color: white; }
 .grid tbody tr:last-child td { border-bottom: 0; }
@@ -167,7 +184,9 @@
 .error { color: #ffaea9; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 960px) {
   .workspace { grid-template-columns: minmax(0,1fr); gap: 12px; }
-  .lab .toggle { display: flex; min-height: 32px; }
+  .shortcuts { display: flex; align-items: center; gap: 15px; }
+  .shortcuts a { color: var(--gold); font-size: 13px; display: inline-flex; gap: 4px; align-items: center; font-weight: 600; }
+  .shortcuts a, .lab .toggle { min-height: 38px; }
   .schema[data-open="false"] .tables { display: none; }
   .schema[data-open="false"] .bar { border-bottom: 0; }
   .schema[data-open="true"] .toggle svg { transform: rotate(180deg); }
@@ -175,10 +194,16 @@
   .intro { align-items: flex-start; flex-direction: column; gap: 9px; }
   .intro p { margin-top: 9px; font-size: 15px; }
   .intro span { font-size: 12px; }
-  .presets { margin: 9px 0 16px; }
+  .presets { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; margin: 16px 0; border: 0; }
+  .presets button { justify-content: center; border: 1px solid var(--line); border-radius: 6px; padding: 10px 5px; font-size: 13px; }
+  .presets [aria-pressed="true"] { background: #ffb60012; }
+  .search input { font-size: 16px; }
   .work { gap: 12px; }
 }
 @media (max-width: 620px) {
+  .shortcuts { gap: 12px; }
+  .presets { grid-template-columns: repeat(2,minmax(0,1fr)); white-space: normal; }
+  .presets button { font-size: 12px; }
   .bar { gap: 4px; min-height: 50px; padding: 7px 10px 7px 13px; }
   .bar h2 { font-size: 14px; gap: 6px; }
   .bar h2 span { font-size: 11px; }
@@ -192,6 +217,12 @@
   .hint { font-size: 12px; padding: 10px 13px; }
   .grid th, .grid td { padding: 12px 9px; font-size: 12px; }
   .grid td:first-child { min-width: 105px; white-space: normal; overflow-wrap: anywhere; }
+}
+@media (max-width: 360px) {
+  .lab .toggle, .shortcuts a { font-size: 12px; gap: 3px; }
+}
+@supports (-webkit-touch-callout: none) {
+  .editor textarea, .editor pre, .gutter { font-size: 16px; }
 }
 @media (forced-colors: active) {
   .editor pre { visibility: hidden; }

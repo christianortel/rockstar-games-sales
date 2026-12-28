@@ -32,7 +32,7 @@ export function LaunchBoard() {
       <button key={item.label} type="button" aria-pressed={i === index} onClick={() => setIndex(i)}>{item.label}</button>
     )}</div>
     <div className="launch-bars" aria-live="polite">
-      {rows.map(row => <a key={row.gameId} href={row.sourceUrl} target="_blank" rel="noreferrer" title={row.note}>
+      {rows.map(row => <a key={row.gameId} data-game={row.gameId} href={row.sourceUrl} target="_blank" rel="noreferrer" title={row.note}>
         <span>{row.title} <small>{row.year}</small></span>
         <strong>{recordValue(row)} <ArrowUpRight size={15}/></strong>
         <i><b style={{width: row.valueM * 100 / rows[0].valueM + "%"}}/></i>

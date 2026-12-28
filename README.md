@@ -1,14 +1,60 @@
 # Rockstar Sales Universe
 
-Compare game launches, follow publisher milestones and query the data behind the charts. This independent fan project separates spending at retail, copies sold to players and shipments to retailers.
+[![Quality Gate](https://github.com/christianortel/rockstar-games-sales/actions/workflows/quality-gate.yml/badge.svg?branch=main)](https://github.com/christianortel/rockstar-games-sales/actions/workflows/quality-gate.yml) · [Run locally](#run-locally) · [Explore the app](#explore-the-app) · [Reproduce the comparison](#reproduce-the-comparison) · [Data sources](#reading-the-numbers)
+
+**How did GTA VI’s opening day compare with GTA V and GTA IV?** Scroll through three launches, pick a game and follow the numbers back to the original report. This independent fan project also covers Red Dead, Max Payne, Midnight Club and the wider Rockstar catalog.
+
+![The interactive chart rotates, then selects each GTA launch to show its first-day retail sales and source](./docs/screenshots/launch-study.webp)
 
 **December 19, 2026 snapshot** · 55 catalog entries · 121 publisher milestones · 33 launch records across 10 games
 
-[Run locally](#run-locally) · [Reproduce the comparison](#reproduce-the-comparison) · [Browse the screenshots](#explore-the-app) · [How to read the figures](#reading-the-numbers)
+## Explore the app
 
-![GTA VI and GTA V compared on opening-day retail spending, including source links and exclusions](./docs/screenshots/readme-compare.png)
+| Browse the catalog | Flip a game case | Trace a milestone |
+| :---: | :---: | :---: |
+| ![Mobile catalog with game covers, sales figures and filters](./docs/screenshots/readme-mobile-catalog.png) | ![Back of the GTA VI case with the sales summary](./docs/screenshots/readme-mobile-case.png) | ![GTA V sales history with dated publisher milestones](./docs/screenshots/readme-mobile-records.png) |
+
+- **Home and Games** · Press `/` and try “Vice City” or “Arthur Morgan.” Use the arrow keys to choose a result. Jump between decades on the timeline, bookmark games in this browser or try the five-star trivia challenge.
+- **Compare and Records** · Choose two to four games, check which platforms they share and copy a link to the matchup. Filter the archive by market, title or measure to inspect the original reports.
+- **Dashboard** · Explore rankings by series or platform. Step through the annual chart and switch between reported totals and the blended view. The Sources and Model audit tabs explain the figures.
+- **Online** · Follow GTA Online and GTA+ updates. Pin a monthly spending scenario, change an assumption and see the difference. These scenarios are hypothetical.
+- **Data Lab** · Choose one of six example queries or write a read-only `SELECT` against 11 tables. The browser runs SQL in a worker using AlaSQL. Sort results or export them as CSV.
+
+<details>
+<summary>View full-size desktop screenshots</summary>
+
+### Opening day
+
+![3D comparison of worldwide retail sales on the first day of three Grand Theft Auto releases](./docs/screenshots/readme-homepage-hero.png)
+
+### Source review
+
+![Dashboard showing source dates and review status](./docs/screenshots/readme-dashboard-sources.png)
+
+### SQL workspace
+
+![Opening-day query with three results in Data Lab](./docs/screenshots/readme-data-lab.png)
+
+</details>
+
+## Run locally
+
+Use Node.js 22 and npm. The Next.js and TypeScript app runs from the checked-in data without a database or API key.
+
+```sh
+git clone https://github.com/christianortel/rockstar-games-sales.git
+cd rockstar-games-sales
+npm ci
+npm run dev
+```
+
+Open [localhost:3000](http://localhost:3000). For production mode, stop the development server, run `npm run build`, then `npm start`.
+
+**Portable demo** · After installing dependencies, run `node scripts/export-preview.cjs` and open `out/Rockstar-Sales-Universe.html` in a desktop browser. The single file includes the artwork, fonts, data and SQL worker. External citations need internet access. Share the file itself, since links to a local copy work only on that device.
 
 ## Reproduce the comparison
+
+![GTA VI and GTA V first-day retail sales with sources and market exclusions](./docs/screenshots/readme-compare.png)
 
 1. [Start the app](#run-locally) and open [GTA VI vs V](http://localhost:3000/compare?games=gta_vi,gta_v). Under **Day one**, follow the source beneath each figure. The GTA V report excludes Brazil and Japan, where the game launched later.
 2. Switch to **GTA V vs RDR2** and select **First 3 days**. Both records cover the same window. Each total already includes the opening day.
@@ -42,41 +88,22 @@ The snapshot records three different measures for GTA VI. Each refers to a disti
 
 **Modeled figures** cover gaps in the catalog, including platform and region breakdowns. For GTA V and RDR2 the model estimates annual changes from each year’s last reported milestone. Report dates vary. Estimated gross sales use units and an assumed average selling price, before fees and other deductions. The blended view uses publisher unit totals where available and estimates elsewhere. Editions and expansions may overlap.
 
-## Explore the app
+### Artwork and credits
 
-![Home page with the featured game and the catalog navigation](./docs/screenshots/readme-homepage-hero.png)
+The [cover index](./config/coverArt.json) maps every release to its local artwork and source. Credits include the Libretro thumbnail archives, LaunchBox Games Database contributors and Rockstar store artwork. The [screenshot guide](./docs/screenshots/README.md) explains how to refresh the gallery.
 
-- **Home** — Swipe through four game spotlights, open a figure to check its source, or try the five-star trivia challenge. Every answer links to the underlying launch record.
-- **Games** — Press `/` to search by title, series or character. Browse the release timeline and save favorites in this browser.
-- **[Compare](./docs/screenshots/readme-compare.png)** — Choose two to four games. Try GTA IV, V and VI for opening-day retail sales, then switch to GTA V and RDR2 for their first three days. Copy a link to the matchup.
-- **Records** — Follow title and franchise milestones. Filter the source archive by game, market or measure and expand a row to open the original report.
-- **[Dashboard](./docs/screenshots/readme-dashboard-sources.png)** — Filter rankings, inspect the model and share a filtered view. Online services are tracked separately from game sales.
-- **Online** — Follow GTA Online and GTA+ updates. Try a hypothetical GTA VI multiplayer scenario by changing how many people play, how many pay and what they spend. The sources reviewed give no confirmed multiplayer launch date.
-- **[Data Lab](./docs/screenshots/readme-data-lab.png)** — Run a single read-only `SELECT` in a browser worker with AlaSQL. Start with one of six examples, inspect the 11 tables or export results as CSV.
+This independent project has no affiliation with Rockstar Games or Take-Two Interactive. Game artwork and trademarks belong to their respective owners.
 
-<details>
-<summary>View dashboard sources and the SQL workspace</summary>
+## Verification
 
-![Dashboard with the Sources tab selected](./docs/screenshots/readme-dashboard-sources.png)
-
-![Data Lab with the Opening day query and results](./docs/screenshots/readme-data-lab.png)
-
-</details>
-
-### Cover artwork
-
-Every release has its own local image, including digital-only titles and special editions. [The cover index](./config/coverArt.json) maps each game to a file and source. Credits include the Libretro thumbnail archives, LaunchBox Games Database contributors, Rockstar store artwork and the cover collections linked in the index. Artwork belongs to the respective rights holders. Keep each front uncropped and add a matching index entry when adding a new release.
-
-## Run locally
-
-Use Node.js 22 and npm. The Next.js 16 and TypeScript app runs with the checked-in data and needs no database credentials.
+Run `npm run lint` for TypeScript checks and `npm run audit:queue` to validate the source review queue and README assets. To run the browser suite against a local development server, start it with `npm run dev -- -p 3002` in one terminal, then run the following commands in a second terminal.
 
 ```sh
-npm ci
-npm run dev
+npx playwright install chromium
+npm run app:visual
 ```
 
-Open [localhost:3000](http://localhost:3000). For production mode, stop the development server, run `npm run build`, then `npm start`. The [production runbook](./docs/PRODUCTION_RUNBOOK.md) covers optional PostgreSQL setup with Drizzle and Supabase.
+The suite defaults to port **3002**. Set `APP_BASE_URL` to the running server URL to use another port. For the full local release check, stop the development server and run `npm run release:verify`. It checks dependencies and data, builds the app, starts a temporary server on port 3020, runs desktop and mobile Playwright tests and refreshes the screenshots.
 
 ## Production Readiness
 
@@ -109,7 +136,3 @@ npm run data:enrichment:validate
 ```
 
 The review command hashes local citations and observations. Plain `npm run data:ingest` checks existing source snapshots and fetches eligible references. Neither command discovers new sales figures. To preview a metadata refresh for covers and descriptions, use `npm run data:fetch -- --dry-run --limit=5`.
-
-## Verification
-
-`npm run lint` runs TypeScript checks. For the full local release check, install Chromium with `npx playwright install chromium`, stop the dev server and run `npm run release:verify`. It checks dependencies and data, builds the app, starts a temporary server on port 3020, runs desktop and mobile Playwright tests and refreshes the screenshots.

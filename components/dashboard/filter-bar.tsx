@@ -115,7 +115,7 @@ export function DashboardFilterBar({ filters, onChange, onReset }: {
       <div className={styles.extra} id="advanced-filters" hidden={!open}>
         <div className={styles.applied}>
           {presets.map(({ label, filters: patch }) => (
-            <button key={label} onClick={() => { onChange({ ...defaults, ...patch }); setOpen(false); }}>{label}</button>
+            <button key={label} onClick={() => { onChange({ ...defaults, metricMode: filters.metricMode, ...patch }); setOpen(false); }}>{label}</button>
           ))}
           <Link className={styles.link} href="/compare?games=gta_vi,gta_v,red_dead_redemption_2">GTA vs. Red Dead ↗</Link>
         </div>

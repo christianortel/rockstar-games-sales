@@ -41,8 +41,8 @@ function stats(game: CatalogGame) {
     [compactUnits(game), "Reported units", "/records?series=" + game.id]];
 }
 
-export function Spotlight({ games }: { games: CatalogGame[] }) {
-  const [index, setIndex] = useState(0);
+export function Spotlight({ games, initialGame }: { games: CatalogGame[]; initialGame: string }) {
+  const [index, setIndex] = useState(() => Math.max(0, slides.findIndex(s => s.id === initialGame)));
   const touch = useRef<{x:number; y:number} | null>(null);
   const slide = slides[index];
   const game = games.find(g => g.id === slide.id)!;

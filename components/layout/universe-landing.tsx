@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { Premiere } from "./premiere";
 import { ArrowRight } from "lucide-react";
 import { getCatalogView } from "@/lib/data/catalog-view";
-import { Spotlight, TopShelf } from "@/components/layout/spotlight";
+import { TopShelf } from "@/components/layout/spotlight";
 import { SalesHistory } from "@/components/records/sales-history";
 import { LaunchBoard } from "@/components/records/launch-board";
 import { WatchHighlights } from "@/components/records/watch-highlights";
@@ -11,7 +12,7 @@ export function UniverseLanding() {
   const games = getCatalogView().filter(game => game.kind === "game").sort((a,b) => (b.units ?? 0) - (a.units ?? 0));
   return (
     <div className="home-page">
-      <Spotlight games={games} />
+      <Premiere games={games} />
       <TopShelf games={games.slice(0, 12)} />
       <section>
         <div className="rs-split">

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  ChevronDown, ChevronRight, CodeXml, Database, Eye, LockKeyhole, Play, RotateCcw, Search, Square, Table2
+  ArrowDown, ChevronDown, ChevronRight, CodeXml, Database, Eye, LockKeyhole, Play, RotateCcw, Search, Square, Table2
 } from "lucide-react";
 
 import { sqlLabPresets, sqlLabSchema, sqlLabTables } from "@/lib/data/sql-lab";
@@ -23,9 +23,12 @@ function Schema({ preview, insert }: { preview: (sql: string) => void; insert: (
     <aside className={styles.schema} data-open={open} aria-label="Database schema">
       <div className={styles.bar}>
         <h2><Database size={17} /> Tables <span>{sqlLabSchema.length}</span></h2>
-        <button type="button" onClick={() => setOpen(!open)} className={styles.toggle} aria-expanded={open}>
-          {open ? "Close" : "Browse"} <ChevronDown size={15} />
-        </button>
+        <div className={styles.shortcuts}>
+          <button type="button" onClick={() => setOpen(!open)} className={styles.toggle} aria-expanded={open}>
+            {open ? "Close" : "Browse"} <ChevronDown size={15} />
+          </button>
+          <a href="#results">Results <ArrowDown size={14} /></a>
+        </div>
       </div>
       <div className={styles.tables}>
         <label className={styles.search}>
@@ -210,7 +213,7 @@ export function SqlLabClient() {
               <kbd>Ctrl / ⌘ + Enter</kbd>
             </div>
           </section>
-          <section className={styles.panel} aria-label="Query results" aria-busy={!result}>
+          <section className={styles.panel} id="results" tabIndex={-1} aria-label="Query results" aria-busy={!result}>
             {result && "rows" in result ? <QueryResults rows={result.rows} stale={lastRun !== query} /> : (
               <>
                 <div className={styles.bar}><h2><Table2 size={17} />Results</h2></div>

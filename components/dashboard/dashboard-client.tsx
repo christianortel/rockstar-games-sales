@@ -117,7 +117,9 @@ export function DashboardClient() {
   const params = () => new URLSearchParams(window.location.search);
   const patch = (change: Partial<FilterState>) => updateLocation(updateDashboardSearchParams(params(), change, bounds));
   const view = (change: Partial<DashboardViewState>) => updateLocation(updateDashboardViewSearchParams(params(), change), !!change.tab);
-  const reset = () => updateLocation(updateDashboardViewSearchParams(new URLSearchParams(), { tab }));
+  const reset = () => updateLocation(updateDashboardViewSearchParams(
+    updateDashboardSearchParams(new URLSearchParams(), { metricMode: metric }, bounds), { tab, sort, direction }
+  ));
   const drillIn = (change: Partial<FilterState>) => updateLocation(
     updateDashboardViewSearchParams(updateDashboardSearchParams(params(), change, bounds), { tab: "titles", sort: "rank", direction: "desc" }), true
   );
@@ -152,9 +154,12 @@ export function DashboardClient() {
               <h2>{services.length && filters.dataMode !== "confirmed" ? "Online services" : "No matching sales"}</h2>
               <p className={styles.note}>
                 {services.length && filters.dataMode !== "confirmed" ? "We track online engagement separately from purchases of the base game." :
-                  "Try another platform or a wider release period. Confirmed mode requires a publisher unit total."}
+                  filters.dataMode === "confirmed" ? "No titles in this selection have a publisher unit total. Include estimates to broaden the search." :
+                  filters.search ? "Try a shorter game name or remove a filter to see more results." :
+                  "Try another platform or a wider release period."}
               </p>
               <div className={styles.actions}>
+                {filters.dataMode === "confirmed" && <button className={styles.button} onClick={() => patch({ dataMode: "blended" })}>Include estimates</button>}
                 <button className={styles.button} onClick={reset}>Clear filters</button>
                 {services.length > 0 && <Link className={styles.link} href="/online">Explore online updates <ArrowRight size={15} /></Link>}
               </div>

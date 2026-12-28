@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SiteNav } from "@/components/layout/site-nav";
+import { SaveNotice } from "@/components/ui/save-game";
+import { ExploreNext } from "@/components/layout/explore-next";
 import { siteConfig } from "@/config/site";
 import "./globals.css";
 import "./universe.css";
@@ -17,11 +19,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <body>
         <a className="skip" href="#main">Skip to content</a>
         <SiteNav />
-        <main id="main" className="site-width">{children}</main>
+        <main id="main" className="site-width" tabIndex={-1}>{children}</main>
+        <SaveNotice />
+        <ExploreNext />
         <footer className="site-width site-footer">
           <div><strong>Rockstar Sales Universe</strong><p>An independent fan project. Game art and trademarks belong to their respective owners.</p></div>
           <nav aria-label="More resources">

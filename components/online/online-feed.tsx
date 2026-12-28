@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowUpRight, RotateCcw } from "lucide-react";
+import { ArrowUpRight, Pin, RotateCcw, X } from "lucide-react";
 import { rockstarWatch, viSalesEstimates } from "@/data/normalized/rockstar-watch";
 import { formatLongDate } from "@/lib/formatters";
 
@@ -36,11 +36,15 @@ export function OnlineFeed() {
         {["Announced", "Reported", "Estimate", "Outlook"].map(label=><option key={label}>{label}</option>)}
       </select>
     </div>
-    <div className="rs-filter">
+    <div className="rs-filter" role="group" aria-label="Update category">
       {categories.map(label => <button key={label} aria-pressed={label === filter} onClick={()=>{setFilter(label);setExpanded(false);}}>{label}</button>)}
     </div>
+    {rows.length > 0 && <p className="news-count" aria-live="polite">
+      Showing {expanded ? rows.length : Math.min(rows.length,previewCount)} of {rows.length} {rows.length === 1 ? "update" : "updates"}
+      {(filter !== "All updates" || type) && <button onClick={() => {setFilter("All updates");setType("");setExpanded(false);}}>Clear filters</button>}
+    </p>}
     <div className="news-list">
-      {!rows.length && <div className="py-8"><p>No updates match these filters.</p>
+      {!rows.length && <div className="py-8"><p role="status">No updates match these filters.</p>
         <button className="rs-btn secondary mt-4" onClick={() => { setFilter("All updates"); setType(""); }}>Clear filters</button></div>}
       {rows.slice(0,expanded ? rows.length : previewCount).map(item => <article key={item.id} id={item.id} data-type={item.status}>
         <div className="news-number"><strong>{item.value}</strong><span>{item.label}</span></div>
@@ -64,8 +68,11 @@ export function Scenario() {
   const [active, setActive] = useState(25);
   const [buyers, setBuyers] = useState(10);
   const [spend, setSpend] = useState(15);
+  const [reference, setReference] = useState<{ active: number; buyers: number; spend: number; gross: number } | null>(null);
   const users = latest.copies * active / 100;
   const paying = users * buyers / 100;
+  const gross = paying * spend;
+  const delta = gross - (reference?.gross ?? gross);
   const inputs = [
     {name:"Share playing online in a month", value: active, max:100, change:setActive},
     {name:"Share of players who spend", value:buyers, max:100, change:setBuyers},
@@ -79,15 +86,27 @@ export function Scenario() {
       <div className="scenario-totals" aria-live="polite">
         <span><strong>{compact.format(users)}</strong>Active players</span>
         <span><strong>{compact.format(paying)}</strong>Paying players</span>
-        <span><strong>${compact.format(paying * spend)}</strong>Gross spend</span>
+        <span><strong>${compact.format(gross)}</strong>Monthly spend</span>
       </div>
-      <p>These are illustrative inputs. Actual players can own multiple copies or share a copy. Gross spending excludes deductions for taxes and platform fees.</p>
+      {reference && <div className="scenario-baseline">
+        <span>Pinned monthly spend · ${compact.format(reference.gross)}</span>
+        <div>{reference.active}% active · {reference.buyers}% paying · ${reference.spend} per payer</div>
+        <b aria-live="polite">{delta === 0 ? "Adjust a slider to compare" : "$" + compact.format(Math.abs(delta)) + (delta > 0 ? " more" : " less") + " per month"}</b>
+      </div>}
+      <p>Actual players can own multiple copies or share a copy. Spending is gross, before taxes and platform fees.</p>
     </div>
     <div>
       {inputs.map((item,i) => <label key={item.name}><span>{item.name}<b>{i === 2 ? "$" + item.value : item.value + "%"}</b></span>
-        <input type="range" min="0" max={item.max} value={item.value} aria-label={item.name} onChange={e=>item.change(Number(e.target.value))}/>
+        <input type="range" min="0" max={item.max} value={item.value} aria-label={item.name}
+          aria-valuetext={i === 2 ? "$" + item.value + " per month" : item.value + "%"}
+          onChange={e=>item.change(Number(e.target.value))}/>
       </label>)}
-      <button className="rs-link" onClick={()=>{setActive(25);setBuyers(10);setSpend(15);}}><RotateCcw size={15}/> Reset assumptions</button>
+      <div className="scenario-actions">
+        <button type="button" aria-pressed={!!reference} onClick={() => setReference(reference ? null : {active,buyers,spend,gross})}>
+          {reference ? <><X size={15}/> Clear comparison</> : <><Pin size={15}/> Pin to compare</>}
+        </button>
+        <button type="button" onClick={()=>{setActive(25);setBuyers(10);setSpend(15);setReference(null);}}><RotateCcw size={15}/> Reset assumptions</button>
+      </div>
     </div>
   </section>;
 }

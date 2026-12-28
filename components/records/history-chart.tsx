@@ -26,6 +26,7 @@ export function HistoryChart({ name, estimated, points, accent }: {
       <div className="rs-split">
         <h3>{name} {estimated ? "sales estimates" : "milestones"}</h3>
         <div className="history-arrows">
+          <span>{active + 1} / {dots.length}</span>
           <button aria-label="Earlier report" disabled={!active} onClick={() => setActive(active - 1)}><ChevronLeft size={18}/></button>
           <button aria-label="Later report" disabled={active === dots.length - 1} onClick={() => setActive(active + 1)}><ChevronRight size={18}/></button>
         </div>
@@ -34,6 +35,7 @@ export function HistoryChart({ name, estimated, points, accent }: {
         <strong>{point.label}</strong><span>{estimated ? "est. copies sold" : "reported units"}<br/>{formatLongDate(point.date)}</span>
       </div>
       <div className="history-plot" role="slider" tabIndex={0} aria-label={name + " sales by report date"} aria-valuemin={1} aria-valuemax={dots.length}
+        aria-describedby={id + "-guide"}
         aria-valuenow={active + 1} aria-valuetext={formatLongDate(point.date) + " " + point.label}
         onKeyDown={e => {
           const next = { ArrowLeft: active - 1, ArrowDown: active - 1, ArrowRight: active + 1, ArrowUp: active + 1, Home: 0, End: dots.length - 1 }[e.key];
@@ -54,12 +56,19 @@ export function HistoryChart({ name, estimated, points, accent }: {
         {dots.map((dot,i) => <b key={dot.date} data-on={i === active} style={{left: dot.x + "%", top: dot.y + "%"}}/>)}
       </div>
       <div className="history-axis"><span>{formatLongDate(points[0].date)}</span><span>{formatLongDate(points[points.length - 1].date)}</span></div>
+      <div className="history-tools">
+        <span id={id + "-guide"}>Drag or use arrows to explore</span>
+        <button type="button" disabled={active === dots.length - 1} onClick={() => setActive(dots.length - 1)}>Latest report</button>
+      </div>
       <p>{point.note}</p>
       <a className="rs-link" target="_blank" rel="noreferrer" href={point.url}>{estimated ? "Alinea Analytics" : "Take-Two"} · {formatLongDate(point.date)} <ArrowUpRight size={15}/></a>
     </section>
   );
 
   function scrub(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.type === "pointermove" && e.buttons !== 1) return;
+    if (e.type === "pointerdown" && e.button !== 0) return;
+    if (e.type === "pointerdown") e.currentTarget.setPointerCapture(e.pointerId);
     const rect = e.currentTarget.getBoundingClientRect();
     const x = (e.clientX - rect.left) * 100 / rect.width;
     setActive(dots.reduce((idx, d, i) => Math.abs(d.x - x) < Math.abs(dots[idx].x - x) ? i : idx, 0));

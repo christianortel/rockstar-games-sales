@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowDown } from "lucide-react";
 import { LaunchBoard } from "@/components/records/launch-board";
 import { SalesHistory } from "@/components/records/sales-history";
 import { RecordArchive } from "@/components/records/record-archive";
@@ -18,11 +19,11 @@ export default async function Records({searchParams}: {searchParams: Promise<{se
     <div className="rs-head">
       <span className="rs-label">Sales history</span>
       <h1>Record book</h1>
-      <p>Compare opening weekends, trace a game’s sales over time and check the original reports behind each number.</p>
+      <p>Trace sales over time, compare launches or <a className="rs-link" href="#archive">browse the source archive <ArrowDown size={15} /></a></p>
     </div>
-    <div className="rs-filter mb-5" aria-label="Sales history series">
+    <nav className="rs-filter mb-5 history-series" aria-label="Sales history series">
       {series.map(([key,label]) => <Link key={key} aria-current={id === key} href={"/records?series=" + key} scroll={false}>{label}</Link>)}
-    </div>
+    </nav>
     <div className="home-charts">
       <SalesHistory gameId={id}/>
       <LaunchBoard/>

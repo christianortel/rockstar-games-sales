@@ -32,7 +32,7 @@ export function RecordArchive({ records, events }: { records: LaunchRecord[]; ev
   }))).sort((a,b) => b.date.localeCompare(a.date));
   const results = rows.filter(row => (!title || row.title === title) && (!market || row.market === market) && (!metric || row.metric === metric));
   function reset() { setTitle(""); setMarket(""); setMetric(""); setLimit(10); }
-  return <section className="archive">
+  return <section className="archive" id="archive">
     <div className="rs-split"><h2 className="rs-title">Source archive</h2>
       <div className="rs-filter">{["Launch records","Publisher milestones"].map(s =>
         <button key={s} aria-pressed={s === section} onClick={() => {setSection(s);reset();}}>{s}</button>
@@ -48,9 +48,17 @@ export function RecordArchive({ records, events }: { records: LaunchRecord[]; ev
       <select aria-label="Metric" value={metric} onChange={e => {setMetric(e.target.value);setLimit(10);}}>
         <option value="">All measures</option>{distinct(rows.map(r => r.metric)).map(s => <option key={s}>{s}</option>)}
       </select>
-      <button onClick={reset}>Clear filters</button>
+      <button disabled={!title && !metric && !market} onClick={reset}>Clear filters</button>
     </div>
-    <p aria-live="polite">{results.length} {results.length === 1 ? "record" : "records"}. {launch ? "Markets and reporting windows vary. Expand a row for details." : "These cumulative figures overlap. Select a title to follow its history."}</p>
+    <p aria-live="polite" className="archive-count">
+      {results.length ? <>
+        <b>Showing {Math.min(limit,results.length)} of {results.length} {results.length === 1 ? "record" : "records"}</b>
+        {launch ? "Expand a row to check the reporting window and source." : "These cumulative figures overlap. Select one title to follow its history."}
+      </> : <>
+        <b>No records match these filters.</b>
+        Change the {launch ? "market or " : ""}measure, or clear the filters to see all {rows.length} records.
+      </>}
+    </p>
     {results.slice(0,limit).map(row => <details key={[row.title,row.label,row.metric,row.market,row.date].join("-")}>
       <summary>
         <span>{row.title}<small>{row.label}</small></span>

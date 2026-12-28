@@ -1,0 +1,16 @@
+.next-steps { margin-top:clamp(42px,6vw,90px) }
+.next-steps h2 { font:400 clamp(28px,3vw,44px)/1.2 var(--font-display); text-transform:uppercase; margin-bottom:20px }
+.next-steps > div { display:grid; grid-template-columns:repeat(3,1fr); gap:14px }
+.next-steps a { --light:#ffb600; border-radius:12px; display:grid; grid-template-columns:auto 1fr auto; gap:16px; padding:clamp(16px,1.8vw,30px); border:1px solid var(--line); background:radial-gradient(ellipse 80% 120% at 0 0,color-mix(in srgb,var(--light) 10%,transparent),transparent),#151518; color:var(--light) }
+.next-steps a:nth-child(2) { --light:#ff85aa }
+.next-steps a:nth-child(3) { --light:#7cdde7 }
+.next-steps a:is(:hover,:focus-visible) { border-color:var(--light) }
+.next-steps span { color:#bfbfc7; font-size:14px; line-height:1.5 }
+.next-steps strong { display:block; color:white; font-size:18px; line-height:1.35; margin-bottom:6px }
+@media(max-width:930px) { .next-steps > div { grid-template-columns:1fr } }
+@media(prefers-reduced-motion:no-preference) {
+ .next-steps a { transition:transform .25s,border-color .25s }
+ .next-steps a:hover { transform:translateY(-4px) }
+ .rs-head { animation:enter-page .38s ease-out }
+ @keyframes enter-page { from { opacity:.35; transform:translateY(8px) } }
+}

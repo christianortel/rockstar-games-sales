@@ -112,7 +112,7 @@ export function RankingTable({ rows, filters, sort, direction, onSort }: {
               <td><span className={styles.mobileOnly}>Confidence </span>{Math.round(row.confidence * 100)}%</td>
               <td>
                 <Link className={styles.subtle} aria-label={"Compare " + row.game.title}
-                  href={"/compare?games=" + row.game.id + "," + (row.game.id === "gta_v" ? "red_dead_redemption_2" : "gta_v")}>
+                  href={"/compare?games=" + row.game.id + "," + (row.game.id === "gta_v" ? "red_dead_redemption_2" : "gta_v") + "&focus=" + (filters.metricMode === "units" ? "units" : "gross")}>
                   <Swords size={17} />
                 </Link>
               </td>

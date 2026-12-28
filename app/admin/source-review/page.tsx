@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { catalogSeeds } from "@/data/normalized/catalog";
+import { SourceIndex } from "@/components/layout/source-index";
 import { officialDataFreshness } from "@/lib/data/freshness";
 import { getAllSources, getFieldAudits, getIngestionStatus } from "@/lib/data/repository";
 import { formatLongDate } from "@/lib/formatters";
@@ -62,19 +63,19 @@ export default function SourceReviewPage() {
         <h2 className="rs-title">Field provenance review</h2>
         <span className="text-zinc-400">{audits.length} checks</span>
       </div>
-      {catalogSeeds.map(game => {
+      <p className="mb-5 max-w-2xl text-zinc-300">Find a title to check how individual figures and release details were verified.</p>
+      <SourceIndex entries={catalogSeeds.flatMap(game => {
         const fields = audits.filter(a => a.gameId === game.id);
-        if (!fields.length) return null;
-        return <details className="border-t border-white/15" key={game.id}>
-          <summary className="cursor-pointer py-4 font-medium hover:text-amber-400">{game.title} ({fields.length})</summary>
+        if (!fields.length) return [];
+        return [{ id:game.id, count:fields.length, fields:
           <ul className="mb-5 grid gap-3 lg:grid-cols-2">
             {fields.map(a => <li key={a.id} className="rs-panel p-4">
               <p className="rs-label">{a.fieldName.replaceAll("_"," ")} · {a.reviewStatus.replaceAll("_"," ")}</p>
               <p className="mt-2 text-sm leading-6 text-zinc-300">{a.notes}</p>
             </li>)}
           </ul>
-        </details>;
-      })}
+        }];
+      })}/>
     </section>
   </>;
 }

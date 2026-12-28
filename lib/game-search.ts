@@ -14,7 +14,17 @@ const aliases: Record<string, string> = {
   midnight_club_3: "mc 3"
 };
 
-const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
+const normalize = (s: string) => s.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "");
+
+// Keep a title ahead of sequels, spin-offs and matches on location or character.
+export function searchRank(game: Pick<Game,"title"|"id">, query: string) {
+  const q = normalize(query);
+  const title = normalize(game.title);
+  if (!q) return 0;
+  if (title === q || normalize(game.id) === q) return 0;
+  if (title.includes(q) || title.replace("grandtheftauto","gta").replace("reddeadredemption","rdr").includes(q)) return 1;
+  return 2;
+}
 
 const numberedGta: Record<string, string> = {
   i: "gta_1", ii: "gta_2", iii: "gta_iii", iv: "gta_iv", v: "gta_v", vi: "gta_vi",
@@ -26,7 +36,8 @@ export function matchesGame(game: Pick<Game, "title" | "id" | "franchise">, quer
   // A full title such as GTA V would otherwise open GTA VI or Vice City.
   const number = /^(?:gta|grandtheftauto)([iv]+|[1-6])$/.exec(needle)?.[1];
   if (number && numberedGta[number]) return game.id === numberedGta[number];
-  return !needle || [game.title, game.id, game.franchise, aliases[game.id] ?? "",
+  if (!needle) return !query.trim();
+  return [game.title, game.id, game.franchise, aliases[game.id] ?? "",
     game.title.replace("Grand Theft Auto", "GTA").replace("Red Dead Redemption", "RDR")
   ].some((s) => normalize(s).includes(needle));
 }

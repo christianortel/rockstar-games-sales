@@ -238,7 +238,7 @@ export function GameDetail({ game }: { game: Game }) {
         {hero && <Image className={styles.heroImage} src={hero} alt="" priority fill sizes="(max-width: 800px) 100vw, 65vw" />}
         <Link className={styles.back} href="/games"><ChevronLeft size={17} /> All games</Link>
         <div className={styles.intro}>
-          <Artwork title={game.title} year={game.releaseYear} src={poster} parentArt={parentArt} gallery={asset?.galleryImages ?? []} wide={!!hero} />
+          <Artwork title={game.title} year={game.releaseYear} src={poster} parentArt={parentArt} gallery={asset?.galleryImages ?? []} wide={!!hero} stats={headlines} />
           <div className={styles.identity}>
             <div className={styles.eyebrow}>
               <span>{game.kind.replaceAll("_", " ")}</span>

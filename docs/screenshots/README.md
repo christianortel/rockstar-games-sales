@@ -1,17 +1,12 @@
-# Screenshot Placeholders
+# Screenshot gallery
 
-Drop project screenshots in this folder with names such as:
+The [project README](../../README.md) shows four desktop views and three phone views captured from the app. The images use the checked-in data.
 
-- `landing-universe-selector.png`
-- `dashboard-command-deck.png`
-- `game-detail-rdr2.png`
-- `compare-mode.png`
-- `methodology-page.png`
+## Refresh the PNGs
 
-Recommended capture order:
+1. Install dependencies with `npm ci` and the browser with `npx playwright install chromium`.
+2. Run `npm run build` and `npm start` from the repository root.
+3. In another terminal, run `npm run docs:screenshots`. The default URL is `http://127.0.0.1:3000`. Set `APP_BASE_URL` to use a different server.
+4. Review [the capture targets](../../scripts/capture-readme-screenshots.ts) and the rendered files. Each `readme-*.png` must appear as a Markdown image in the root README. Run `npm run audit:queue` before committing.
 
-1. Landing page with a hovered universe tile
-2. Dashboard with filters visible
-3. A game detail page with platform cards and charts in view
-4. Compare mode with three selected games
-5. Methodology page with provenance drawer open
+The [opening demo](./launch-study.webp) is a separate animated capture of the launch chart. It shows the scroll transition and selection of GTA V, IV and VI. Refresh it when the opening scene or launch figures change.

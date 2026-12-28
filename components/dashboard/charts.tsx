@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { viSalesEstimates } from "@/data/normalized/rockstar-watch";
 import { getGamePoster } from "@/lib/themes/asset-utils";
@@ -50,7 +50,7 @@ export function Leaders({ sales, metric, onAll }: ChartProps & { onAll: () => vo
         })}
       </ol>
       {top.length > 1 && (
-        <Link className={styles.link} href={"/compare?games=" + top[0].game.id + "," + top[1].game.id}>
+        <Link className={styles.link} href={"/compare?games=" + top[0].game.id + "," + top[1].game.id + "&focus=" + (metric === "units" ? "units" : "gross")}>
           Compare the top two <ArrowRight size={15} />
         </Link>
       )}
@@ -91,7 +91,9 @@ export function YearChart({ sales, metric, hardware = false }: ChartProps & { ha
   const [cumulative, setCumulative] = useState(false);
   const [selectedYear, setSelectedYear] = useState<number>();
   const series = cumulative && !hardware ? "cumulative" : "value";
-  const point = timeline.find(({year}) => year === selectedYear) ?? timeline[timeline.length - 1];
+  const current = timeline.findIndex(({year}) => year === selectedYear);
+  const position = current < 0 ? timeline.length - 1 : current;
+  const point = timeline[position];
   const max = Math.max(...timeline.map((year) => year[series]));
 
   if (!hardware && !sales.split && sales.rows.length === 1 && sales.rows[0].game.id === "gta_vi") {
@@ -128,9 +130,19 @@ export function YearChart({ sales, metric, hardware = false }: ChartProps & { ha
             ? "GTA V and RDR2 use changes between each year’s last reported milestones. Cutoff dates vary. Other games use estimates."
             : "Annual estimates use release dates and sales patterns assumed for each game."}
         </p>
-        <div className={styles.yearReadout} aria-live="polite">
-          <strong>{formatSales(point[series], metric)}</strong>
-          <span>Modeled {metric === "units" ? "units" : "gross"} {series === "value" ? "in" : "through"} {point.year}</span>
+        <div className={styles.yearReadout}>
+          <div aria-live="polite" aria-atomic="true">
+            <strong>{formatSales(point[series], metric)}</strong>
+            <span>Modeled {metric === "units" ? "units" : "gross"} {series === "value" ? "in" : "through"} {point.year}</span>
+          </div>
+          {timeline.length > 1 && (
+            <div role="group" aria-label="Browse years" className={styles.yearControls}>
+              <button className={styles.subtle} aria-label="Previous available year" disabled={position === 0}
+                onClick={() => setSelectedYear(timeline[position - 1].year)}><ChevronLeft size={18}/></button>
+              <button className={styles.subtle} aria-label="Next available year" disabled={position === timeline.length - 1}
+                onClick={() => setSelectedYear(timeline[position + 1].year)}><ChevronRight size={18}/></button>
+            </div>
+          )}
         </div>
         <div className={styles.graph}>
           <div className={styles.scale} aria-hidden>
@@ -152,7 +164,7 @@ export function YearChart({ sales, metric, hardware = false }: ChartProps & { ha
                   event.currentTarget.parentElement?.querySelectorAll("button")[target]?.focus();
                 }}
                 onFocus={() => setSelectedYear(item.year)}
-                onMouseEnter={() => setSelectedYear(item.year)}
+                onPointerEnter={(event) => { if (event.pointerType === "mouse") setSelectedYear(item.year); }}
                 onClick={() => setSelectedYear(item.year)}>
                 <span style={{ height: item[series] / max * 100 + "%" }} />
               </button>

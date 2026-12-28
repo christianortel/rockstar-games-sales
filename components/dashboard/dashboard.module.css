@@ -98,9 +98,11 @@
 .applied button:hover { background: #ffb60023; }
 .stats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  border-block: 1px solid var(--line);
-  padding: 20px 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: radial-gradient(ellipse 38% 140% at top left, #ffb60015, transparent), #151517;
+  padding: 20px clamp(18px, 2vw, 28px);
 }
 .stats div { padding-left: clamp(20px, 3vw, 48px); border-left: 1px solid var(--line); }
 .stats div:first-child { padding-left: 0; border: none; }
@@ -165,7 +167,13 @@
 .breakdown button svg { color: #929299; }
 .breakdown strong { font-size: 14px; white-space: nowrap; }
 .breakdown small { display: inline-block; min-width: 52px; text-align: right; color: var(--muted); font-weight: 400; font-size: 12px; }
-.yearReadout { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin-top: 28px; }
+.yearReadout { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 22px; }
+.yearReadout > div:first-child { display: grid; gap: 4px; }
+.yearControls { display: flex; gap: 6px; }
+.yearControls button:disabled { opacity: .38; background: transparent; border-color: var(--line); }
+.yearControls button:enabled:hover { color: var(--gold); border-color: #ffb600a0; }
+.sourceStatus { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 16px; color: var(--muted); }
+.sourceStatus button { min-height: 36px; }
 .yearReadout strong { color: var(--gold); font-size: 34px; }
 .yearReadout span { font-size: 13px; color: #cfcfd5; }
 .graph {
@@ -179,6 +187,7 @@
 .scale, .years { display: flex; justify-content: space-between; }
 .scale { flex-direction: column; text-align: right; margin: -9px 0; }
 .years { grid-column: 2; }
+.years span:only-child { margin: auto; }
 .bars {
   position: relative;
   isolation: isolate;
@@ -277,7 +286,9 @@
   .primaryFilters { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
   .dashboard :is(select, input), .switch button, .button { font-size: 13px; padding-inline: 8px; }
   .dashboard .search input { padding-left: 40px; }
-  .stats { padding: 16px 0; }
+  .stats { padding: 16px 14px; }
+  .dashboard input { font-size: 16px; }
+  .tabs button[aria-pressed="true"] { background: linear-gradient(transparent,#ffb60012); }
   .stats dt { letter-spacing: .04em; font-size: 10px; }
   .stats dd { font-size: 26px; }
   .stats div { padding-left: 14px; }
@@ -301,6 +312,7 @@
   .table .subtle { width: 36px; }
 }
 @media (max-width: 415px) {
+  .dashboard h1 { font-size: clamp(35px, 11vw, 42px); }
   .panel { padding: 14px; }
   .leader { grid-template-columns: 34px minmax(0,1fr) 100px; gap: 8px; }
   .rank { display: none; }
@@ -312,4 +324,8 @@
   .table td:nth-child(5), .table td:nth-child(6), .table td:nth-child(7) { grid-column: 2; }
   .table td:last-child { grid-column: 3; }
   .filterActions .button svg { display: none; }
+  .yearReadout strong { font-size: 29px; }
+  .yearControls { gap: 3px; }
+  .yearControls button { width: 39px; }
+  .stats dd { font-size: clamp(21px,6.4vw,26px); }
 }

@@ -130,6 +130,21 @@
   line-height: 1.55;
   margin-top: 4px;
 }
+.panel .coverage {
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: #ffb60010;
+  color: #ffdb8c;
+}
+.overlap { padding: 18px 0 12px; border-block: 1px solid var(--line); font-size: 14px; }
+.overlap h3 { display: flex; align-items: center; gap: 9px; font-weight: 650; }
+.overlap h3 svg { color: var(--gold); }
+.overlap ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 4px; }
+.overlap li { font-size: 13px; font-weight: 600; border: 1px solid #80e7b145; padding: 5px 10px; background: #80e7b111; color: #9aefc3; border-radius: 6px; }
+.overlap summary { cursor: pointer; padding: 12px 0; color: var(--muted); }
+.overlap summary:hover { color: var(--gold); }
+.overlap details div { margin: 8px 0 12px; }
+.overlap details p { margin-top: 3px; }
 .legend { gap: 10px 26px; font-size: 13px; margin: 22px 0; }
 .legend i { display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; }
 .chart { width: 100%; height: 280px; }
@@ -146,7 +161,11 @@
 .table { margin-top: 12px; font-size: 14px; }
 .table summary, .method { cursor: pointer; color: #e8e8ea; font-weight: 600; }
 .table summary:hover { color: var(--gold); }
-.table div { overflow-x: auto; }
+.table div { overflow-x: auto; max-height: 58dvh; }
+.table thead th { position: sticky; top: 0; background: #161618; z-index: 1; }
+.table th:first-child { position: sticky; left: 0; background: #161618; }
+.table thead th:first-child { z-index: 2; }
+.table tbody tr:hover td { background: #ffffff06; }
 .table table { width: 100%; margin: 12px 0; }
 .table td, .table th { text-align: left; padding: 12px; border-bottom: 1px solid var(--line); }
 .table td { white-space: nowrap; }
@@ -244,13 +263,27 @@
   .split a { grid-column: 1 / -1; }
   .pickerBody { padding: 14px; gap: 8px; }
   .filters select { padding: 9px 4px; font-size: 13px; }
+  .presets button, .metrics button, .cardControls button, .picker .line button { min-height: 42px; }
+  .cardControls button + button { min-width: 40px; }
   .search input { font-size: 16px; }
+}
+@media (max-width: 530px) {
+  .filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .filters select:first-child { grid-column: 1 / -1; }
+  .filters select { padding: 9px 6px; font-size: 14px; }
+  .presets, .metrics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); width: 100%; }
+  .metrics button:last-child:nth-child(odd) { grid-column: span 2; }
+  .table th, .table td { padding: 10px 8px; }
 }
 @media (max-width: 400px) {
   .card { padding: 10px; }
   .roster[data-count="3"] .card:last-child .poster { width: 84px; }
   .cardControls button { padding: 0 7px; gap: 4px; }
   .cardControls button + button { padding-inline: 6px; }
+}
+@media (max-width: 340px) {
+  .cardControls button:first-child { padding-inline: 6px; }
+  .cardControls button:first-child svg { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .page :is(a,button), .track > div { transition: none; }

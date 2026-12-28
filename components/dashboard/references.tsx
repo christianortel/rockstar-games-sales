@@ -43,7 +43,12 @@ export function Sources() {
             {sourceTypes.map((label, index) => <option key={label} value={index}>{index ? "Tier " + index + " · " : ""}{label}</option>)}
           </select>
         </div>
-        {!matches.length && <p role="status" className={styles.note}>No matching sources. Try another report or tier.</p>}
+        {(query || tier > 0) && (
+          <div className={styles.sourceStatus}>
+            <span role="status">{matches.length ? matches.length + " of " + sources.length + " sources" : "No matching sources. Try another report or tier."}</span>
+            <button onClick={() => { setQuery(""); setTier(0); }} className={styles.link}>Show all sources</button>
+          </div>
+        )}
         {matches.map((source) => {
           const internal = source.sourceType === "manual_model";
           return (

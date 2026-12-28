@@ -1,10 +1,12 @@
-import { useMemo, useState } from "react";
-import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Copy, Download, Table2 } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { ArrowDown, ArrowUp, ArrowUpDown, ArrowUpRight, Check, ChevronLeft, ChevronRight, Copy, Download, Table2 } from "lucide-react";
 import styles from "./sql-lab.module.css";
 
 type Row = Record<string, unknown>;
 export type QueryResult = { rows: Row[] } | { error: string };
 const perPage = 25;
+const collator = new Intl.Collator("en-US", { numeric: true, sensitivity: "base" });
+type Sort = { column: string; direction: "ascending" | "descending" };
 
 function cellText(value: unknown) {
   return value == null ? "" : typeof value === "object" ? JSON.stringify(value) : String(value);
@@ -33,14 +35,37 @@ function ResultCell({ column, value }: { column: string; value: unknown }) {
 
 export function QueryResults({ rows, stale }: { rows: Row[]; stale: boolean }) {
   const [page, setPage] = useState(0);
+  const grid = useRef<HTMLDivElement>(null);
+  const [sort, setSort] = useState<Sort | null>(null);
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
   const columns = useMemo(() => Array.from(new Set(rows.flatMap(row => Object.keys(row)))), [rows]);
+  const ordered = useMemo(() => {
+    if (!sort) return rows;
+    return [...rows].sort((a,b) => {
+      const left = a[sort.column], right = b[sort.column];
+      if (left == null || right == null) return Number(left == null) - Number(right == null);
+      const delta = typeof left === "number" && typeof right === "number"
+        ? left - right : collator.compare(cellText(left), cellText(right));
+      return sort.direction === "ascending" ? delta : -delta;
+    });
+  }, [sort, rows]);
   const start = page * perPage;
   const total = rows.length.toLocaleString("en-US");
 
+  function changePage(next: number) {
+    setPage(next);
+    if (grid.current) grid.current.scrollTop = 0;
+  }
+
+  function sortBy(column: string) {
+    changePage(0);
+    setSort(current => current?.column !== column ? {column, direction: "ascending"}
+      : current.direction === "ascending" ? {column, direction: "descending"} : null);
+  }
+
   function serialize(separator: string) {
     const header = columns.map(name => field(name, separator)).join(separator);
-    const body = rows.map(row => columns.map(name => field(row[name], separator)).join(separator));
+    const body = ordered.map(row => columns.map(name => field(row[name], separator)).join(separator));
     return [header, ...body].join("\r\n");
   }
 
@@ -83,15 +108,23 @@ export function QueryResults({ rows, stale }: { rows: Row[]; stale: boolean }) {
       {copyStatus === "failed" && <p className={styles.error} role="alert">Clipboard unavailable. Download the CSV to save your results.</p>}
       {stale && <p className={styles.notice}>Showing the previous query. Run your edits to update these results.</p>}
       {!rows.length ? <p className={styles.empty}>No rows matched. Try changing the filters in your query.</p> : (
-        <div className={styles.grid} role="region" aria-label="Result table" tabIndex={0}>
+        <div className={styles.grid} ref={grid} role="region" aria-label="Result table" tabIndex={0}>
           <table>
             <thead><tr>
-              {columns.map(name => <th scope="col" className={typeof rows[0][name] === "number" ? styles.numeric : undefined}
-                key={name}>{name}</th>)}
+              {columns.map(name => {
+                const direction = sort?.column === name ? sort.direction : undefined;
+                const Icon = direction === "ascending" ? ArrowUp : direction === "descending" ? ArrowDown : ArrowUpDown;
+                return <th key={name} scope="col" aria-sort={direction}
+                  className={typeof rows[0][name] === "number" ? styles.numeric : undefined}>
+                  <button type="button" onClick={() => sortBy(name)} title={direction === "descending" ? "Restore query order" : direction ? "Sort descending" : "Sort ascending"}>
+                    {name}<Icon size={13} aria-hidden="true"/>
+                  </button>
+                </th>;
+              })}
             </tr></thead>
             <tbody>
-              {rows.slice(start, start + perPage).map((row, index) => (
-                <tr key={start + index}>
+              {ordered.slice(start, start + perPage).map((row, index) => (
+                <tr key={[sort?.column,sort?.direction,start + index].join("/")}>
                   {columns.map(name => <ResultCell key={name} column={name} value={row[name]} />)}
                 </tr>
               ))}
@@ -101,9 +134,9 @@ export function QueryResults({ rows, stale }: { rows: Row[]; stale: boolean }) {
       )}
       {rows.length > perPage && (
         <div className={styles.pages}>
-          <span>{start + 1}–{Math.min(start + perPage, rows.length)} of {total}</span>
-          <button type="button" aria-label="Previous page" onClick={() => setPage(page - 1)} disabled={page === 0}><ChevronLeft size={17}/></button>
-          <button type="button" aria-label="Next page" onClick={() => setPage(page + 1)} disabled={start + perPage >= rows.length}><ChevronRight size={17}/></button>
+          <span aria-live="polite">{start + 1}–{Math.min(start + perPage, rows.length)} of {total}</span>
+          <button type="button" aria-label="Previous page" onClick={() => changePage(page - 1)} disabled={page === 0}><ChevronLeft size={17}/></button>
+          <button type="button" aria-label="Next page" onClick={() => changePage(page + 1)} disabled={start + perPage >= rows.length}><ChevronRight size={17}/></button>
         </div>
       )}
     </>

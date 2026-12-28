@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRightLeft, ArrowUpRight, Check, Copy, Plus, Search, X } from "lucide-react";
+import { ArrowRightLeft, ArrowUpRight, Check, Copy, Gamepad2, Plus, Search, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -42,6 +42,12 @@ function update(patch: Partial<CompareFilterState> & { games?: string[]; focus?:
   window.history.replaceState(null, "", location.pathname + (next.size ? "?" + next : ""));
 }
 
+function changeRoster(games: string[]) {
+  const focus = new URLSearchParams(location.search).get("focus");
+  const options = metricOptions(games.map(id => byId.get(id)!));
+  update({ games, search: "", focus: options.find(option => option.key === focus)?.key });
+}
+
 function Poster({ game }: { game: DashboardGameRow["game"] }) {
   const [failed, setFailed] = useState(false);
   const src = getGamePoster(game.id, game.parentGameId);
@@ -50,6 +56,27 @@ function Poster({ game }: { game: DashboardGameRow["game"] }) {
       {failed || src.endsWith("no-image.svg") ? <b>{game.releaseYear}</b>
         : <img alt="" loading="lazy" src={src} onError={() => setFailed(true)} />}
     </span>
+  );
+}
+
+function PlatformOverlap({ games }: { games: DashboardGameRow[] }) {
+  const common = games[0].platforms.filter(platform =>
+    games.every(game => game.platforms.some(item => item.id === platform.id))
+  );
+  return (
+    <section className={styles.overlap} aria-label="Shared platforms">
+      <h3><Gamepad2 size={19} /> {common.length ? "Platforms shared by all games" : "No platform in common"}</h3>
+      {common.length > 0 && <ul>{common.map(p => <li key={p.id}>{p.name}</li>)}</ul>}
+      <details>
+        <summary>See each game’s platforms</summary>
+        {games.map(({game, platforms}, index) => (
+          <div key={game.id}>
+            <strong style={{color:colors[index]}}>{game.title}</strong>
+            <p>{platforms.map(p => p.name).join(" · ") || "No platforms recorded"}</p>
+          </div>
+        ))}
+      </details>
+    </section>
   );
 }
 
@@ -64,6 +91,7 @@ function Picker({ slot, selected, close }: { slot: number; selected: string[]; c
     (filters.kind === "all" || game.kind === filters.kind) &&
     (filters.coverage === "all" || game.analyticsCoverage === filters.coverage)
   );
+  const available = matches.filter(({ game }) => !selected.includes(game.id));
 
   useEffect(() => {
     dialog.current?.showModal();
@@ -73,7 +101,7 @@ function Picker({ slot, selected, close }: { slot: number; selected: string[]; c
   function pick(id: string) {
     const games = [...selected];
     games[slot] = id;
-    update({ games });
+    changeRoster(games);
     dialog.current?.close();
   }
 
@@ -88,6 +116,12 @@ function Picker({ slot, selected, close }: { slot: number; selected: string[]; c
         <div className={styles.search}>
           <Search size={19} />
           <input ref={search} type="search" aria-label="Search games" placeholder="Search games, e.g. RDR2"
+            onKeyDown={event => {
+              if (event.key === "Enter" && !event.nativeEvent.isComposing && available.length === 1) {
+                event.preventDefault();
+                pick(available[0].game.id);
+              }
+            }}
             value={query} onChange={event => { setQuery(event.target.value); update({ search: event.target.value }); }} />
         </div>
         <div className={styles.filters}>
@@ -107,7 +141,7 @@ function Picker({ slot, selected, close }: { slot: number; selected: string[]; c
           </select>
         </div>
         <div className={styles.line}>
-          <small role="status">{matches.length} {matches.length === 1 ? "result" : "results"}</small>
+          <small role="status">{available.length} available {matches.length > available.length && "· " + (matches.length - available.length) + " selected"}</small>
           <button className={styles.reset} onClick={() => {
             setQuery("");
             update({ kind: "all", search: "", franchise: "all", coverage: "all" });
@@ -115,6 +149,7 @@ function Picker({ slot, selected, close }: { slot: number; selected: string[]; c
         </div>
         <div className={styles.results} key={JSON.stringify(filters)}>
           {!matches.length && <p>No games match. Try a shorter name or clear a filter.</p>}
+          {matches.length > 0 && !available.length && <p>Already in this comparison. Try another title or reset the filters.</p>}
           {matches.map(({ game }) => {
             const active = selected.includes(game.id);
             return (
@@ -148,6 +183,7 @@ function Share({ selected, metric }: { selected: string[]; metric: string }) {
 
   async function share() {
     const url = new URL(location.href);
+    for (const key of ["search","kind","coverage","franchise"]) url.searchParams.delete(key);
     url.searchParams.set("games", selected.join(","));
     url.searchParams.set("focus", metric);
     try {
@@ -180,6 +216,7 @@ export function CompareClient() {
   const results = games.map(row => measure(row, metric));
   const max = Math.max(...results.map(result => result?.value ?? 0));
   const services = games.some(({ game }) => game.kind === "online_service");
+  const reported = results.filter(Boolean).length;
 
   return (
     <div className={styles.page}>
@@ -207,7 +244,7 @@ export function CompareClient() {
               <h2><Link href={`/game/${game.slug}`}>{game.title} <ArrowUpRight size={18} /></Link></h2>
               <div className={styles.cardControls}>
                 <button aria-label={`Swap ${game.title}`} onClick={() => setSlot(index)}><ArrowRightLeft size={15} /> Swap</button>
-                {games.length > 2 && <button aria-label={`Remove ${game.title}`} onClick={() => update({ games: selected.filter(id => id !== game.id) })}><X size={17} /></button>}
+                {games.length > 2 && <button aria-label={`Remove ${game.title}`} onClick={() => changeRoster(selected.filter(id => id !== game.id))}><X size={17} /></button>}
               </div>
             </div>
           </article>
@@ -244,7 +281,11 @@ export function CompareClient() {
             );
           })}
         </div>
-        <p>{descriptions[metric]} {services && "Online services use modeled equivalents and overlap their parent games."}</p>
+        {metric === "platforms" && <PlatformOverlap games={games}/>}
+        {reported < games.length && <p className={styles.coverage} role="status">
+          {reported} of {games.length} games have a report for this window. Missing figures are unknown.
+        </p>}
+        <p>{descriptions[metric]} {services && (metric === "units" || metric === "gross") && "Online services use modeled equivalents and overlap their parent games."}</p>
       </section>
 
       <section className={styles.panel}>
